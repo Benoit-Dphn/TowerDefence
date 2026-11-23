@@ -1,6 +1,10 @@
 namespace TowerDefence.Models.Towers;
 
 using TowerDefence.Models;
+using System.Collections.Generic;
+using System.Linq;
+using Enemies;
+using Targeting;
 
 public abstract class Tower
 {
@@ -15,6 +19,13 @@ public abstract class Tower
     private double _cooldown;
 
     public Vector2 Center => new(Position.X + 0.5, Position.Y + 0.5);
+
+    public bool IsInRange(Enemy enemy)
+    {
+        double dx = enemy.Position.X - Center.X;
+        double dy = enemy.Position.Y - Center.Y;
+        return dx * dx + dy * dy <= Range * Range;
+    }
 
     protected Tower(GridPosition position, int cost)
     {
