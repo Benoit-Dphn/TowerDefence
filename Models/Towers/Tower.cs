@@ -14,6 +14,8 @@ public abstract class Tower
 
     private double _cooldown;
 
+    public Vector2 Center => new(Position.X + 0.5, Position.Y + 0.5);
+
     protected Tower(GridPosition position, int cost)
     {
         Position = position;
