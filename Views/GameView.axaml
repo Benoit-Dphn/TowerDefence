@@ -1,5 +1,72 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             x:Class="TowerDefence.Views.GameView">
-  <TextBlock Text="GameView ok"/>
+             xmlns:vm="using:TowerDefence.ViewModels"
+             x:Class="TowerDefence.Views.GameView"
+             x:DataType="vm:GameViewModel">
+
+  <StackPanel Spacing="8" Margin="8">
+    <StackPanel Orientation="Horizontal" Spacing="24">
+      <TextBlock Text="{Binding Gold, StringFormat='Or : {0}'}"/>
+      <TextBlock Text="{Binding BaseHealth, StringFormat='PV base : {0}'}"/>
+      <TextBlock Text="{Binding State}"/>
+    </StackPanel>
+
+    <!-- Panel : les trois couches se superposent. Ordre = ordre de dessin. -->
+    <Panel Width="{Binding BoardWidth}" Height="{Binding BoardHeight}"
+           HorizontalAlignment="Left">
+
+      <ItemsControl ItemsSource="{Binding Tiles}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate><Canvas/></ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.Styles>
+          <Style Selector="ContentPresenter" x:DataType="vm:TileViewModel">
+            <Setter Property="Canvas.Left" Value="{Binding ScreenX}"/>
+            <Setter Property="Canvas.Top" Value="{Binding ScreenY}"/>
+          </Style>
+        </ItemsControl.Styles>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:TileViewModel">
+            <Rectangle Width="{Binding Size}" Height="{Binding Size}"
+                       Fill="{Binding Fill}" Stroke="#33000000"/>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <ItemsControl ItemsSource="{Binding Towers}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate><Canvas/></ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.Styles>
+          <Style Selector="ContentPresenter" x:DataType="vm:TowerViewModel">
+            <Setter Property="Canvas.Left" Value="{Binding ScreenX}"/>
+            <Setter Property="Canvas.Top" Value="{Binding ScreenY}"/>
+          </Style>
+        </ItemsControl.Styles>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:TowerViewModel">
+            <Rectangle Width="{Binding Size}" Height="{Binding Size}" Fill="DarkSlateBlue"/>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <ItemsControl ItemsSource="{Binding Enemies}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate><Canvas/></ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.Styles>
+          <Style Selector="ContentPresenter" x:DataType="vm:EnemyViewModel">
+            <Setter Property="Canvas.Left" Value="{Binding ScreenX}"/>
+            <Setter Property="Canvas.Top" Value="{Binding ScreenY}"/>
+          </Style>
+        </ItemsControl.Styles>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:EnemyViewModel">
+            <Ellipse Width="{Binding Size}" Height="{Binding Size}" Fill="Red"/>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+    </Panel>
+  </StackPanel>
 </UserControl>
