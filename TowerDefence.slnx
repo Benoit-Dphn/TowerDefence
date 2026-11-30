@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="TD.Tests/TD.Tests.csproj" />
+  <Project Path="TowerDefence.csproj" />
+</Solution>
