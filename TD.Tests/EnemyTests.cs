@@ -1,0 +1,61 @@
+using TowerDefence.Models;
+using TowerDefence.Models.Enemies;
+
+namespace TD.Tests;
+
+public class EnemyTests
+{
+    private static readonly Vector2[] Straight =
+        { new(0.5, 0.5), new(10.5, 0.5) };
+
+    [Fact]
+    public void Enemy_moves_proportionally_to_time()
+    {
+        var enemy = new FastEnemy(Straight);   // vitesse 2.0
+
+        enemy.Update(1.0);
+
+        Assert.Equal(2.5, enemy.Position.X, 5);
+        Assert.False(enemy.HasReachedBase);
+    }
+
+    [Fact]
+    public void SpeedMultiplier_slows_the_enemy()
+    {
+        var enemy = new FastEnemy(Straight) { SpeedMultiplier = 0.5 };
+
+        enemy.Update(1.0);
+
+        Assert.Equal(1.5, enemy.Position.X, 5);
+    }
+
+    [Fact]
+    public void Huge_dt_walks_the_whole_level_without_cutting_corners()
+    {
+        var path = PathBuilder.Build(MapParser.Parse(Levels.Level1));
+        var enemy = new FastEnemy(path);
+
+        enemy.Update(100);   // beaucoup plus que nécessaire
+
+        Assert.True(enemy.HasReachedBase);
+        Assert.Equal(path[^1], enemy.Position);
+    }
+
+    [Fact]
+    public void TakeDamage_kills_at_zero_health()
+    {
+        var enemy = new TankEnemy(Straight);   // 200 PV
+
+        enemy.TakeDamage(199);
+        Assert.True(enemy.IsAlive);
+
+        enemy.TakeDamage(1);
+        Assert.False(enemy.IsAlive);
+    }
+
+    [Fact]
+    public void Path_with_less_than_two_points_is_rejected()
+    {
+        Assert.Throws<ArgumentException>(() => new FastEnemy(new[] { new Vector2(0.5, 0.5) }));
+    }
+}
