@@ -1,6 +1,7 @@
 using TowerDefence.Models;
 using TowerDefence.Models.Enemies;
 using TowerDefence.Models.Towers;
+using TowerDefence.Models.Waves;
 
 namespace TD.Tests;
 
@@ -87,5 +88,42 @@ public class GameEngineTests
 
         Assert.Equal(GameState.Lost, engine.State);
         Assert.Equal(0, engine.BaseHealth);
+    }
+
+    [Fact]
+    public void Game_is_won_when_all_waves_are_done_and_no_enemy_is_left()
+    {
+        var map = MapParser.Parse(new[] { "S#B", "..." });
+        var spawner = new WaveSpawner(new[] { new SpawnGroup(1, 1.0, p => new FastEnemy(p)) });
+        var engine = new GameEngine(map, spawner: spawner);
+
+        engine.Update(10);   // l'ennemi apparaît, arrive à la base (19 PV restants)
+
+        Assert.Equal(GameState.Won, engine.State);
+    }
+
+    [Fact]
+    public void Game_is_not_won_while_an_enemy_is_alive()
+    {
+        var map = MapParser.Parse(new[] { "S#B", "..." });
+        var spawner = new WaveSpawner(new[] { new SpawnGroup(1, 1.0, p => new FastEnemy(p)) });
+        var engine = new GameEngine(map, spawner: spawner);
+
+        engine.Update(0.016);   // spawn, mais l'ennemi est encore en route
+
+        Assert.Equal(GameState.Playing, engine.State);
+        Assert.Single(engine.Enemies);
+    }
+
+    [Fact]
+    public void Loss_has_priority_over_victory()
+    {
+        var map = MapParser.Parse(new[] { "S#B", "..." });
+        var spawner = new WaveSpawner(new[] { new SpawnGroup(1, 1.0, p => new FastEnemy(p)) });
+        var engine = new GameEngine(map, baseHealth: 1, spawner: spawner);
+
+        engine.Update(10);   // dernier ennemi, mais il tue la base
+
+        Assert.Equal(GameState.Lost, engine.State);
     }
 }

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using TowerDefence.Models.Enemies;
 using TowerDefence.Models.Towers;
+using TowerDefence.Models.Waves;
 
 namespace TowerDefence.Models;
 
@@ -9,6 +10,7 @@ public class GameEngine
 {
     private readonly List<Enemy> _enemies = new();
     private readonly List<Tower> _towers = new();
+    private readonly WaveSpawner? _spawner;
 
     public Map Map { get; }
     public IReadOnlyList<Vector2> Path { get; }
@@ -19,12 +21,13 @@ public class GameEngine
     public int BaseHealth { get; private set; }
     public GameState State { get; private set; } = GameState.Playing;
 
-    public GameEngine(Map map, int startingGold = 100, int baseHealth = 20)
+    public GameEngine(Map map, int startingGold = 100, int baseHealth = 20, WaveSpawner? spawner = null)
     {
         Map = map;
-        Path = PathBuilder.Build(map);   // calculé une seule fois
+        Path = PathBuilder.Build(map);
         Gold = startingGold;
         BaseHealth = baseHealth;
+        _spawner = spawner;
     }
 
     public void Spawn(Enemy enemy) => _enemies.Add(enemy);
@@ -48,6 +51,10 @@ public class GameEngine
     {
         if (State != GameState.Playing) return;
 
+        if (_spawner != null)
+            foreach (var enemy in _spawner.Update(dt, Path))
+                _enemies.Add(enemy);
+
         // 1. ralentissements remis à zéro (les tours le réappliquent ensuite)
         foreach (var enemy in _enemies)
             enemy.SpeedMultiplier = 1.0;
@@ -70,11 +77,14 @@ public class GameEngine
             Gold += enemy.Reward;
         _enemies.RemoveAll(e => !e.IsAlive);
 
-        // 6. défaite ?
         if (BaseHealth <= 0)
         {
             BaseHealth = 0;
             State = GameState.Lost;
+        }
+        else if (_spawner != null && _spawner.IsFinished && _enemies.Count == 0)
+        {
+            State = GameState.Won;
         }
     }
 }
