@@ -61,4 +61,17 @@ public class TowerTests
         Assert.Equal(190, near.Health);
         Assert.Equal(200, far.Health);
     }
+
+    [Fact]
+    public void Tower_raises_Fired_when_it_shoots()
+    {
+        var tower = new BasicTower(new GridPosition(5, 5));
+        var enemy = EnemyAt(6.5, 5.5);
+        int shots = 0;
+        tower.Fired += (_, _) => shots++;
+
+        tower.Update(0.016, new[] { enemy });
+
+        Assert.Equal(1, shots);
+    }
 }

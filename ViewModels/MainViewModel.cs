@@ -19,11 +19,12 @@ public class MainViewModel : ViewModelBase
 
         var engine = new GameEngine(MapParser.Parse(Levels.Level1), spawner: spawner);
 
-        // Provisoire : deux tours posées par le code, le temps d'avoir le clic souris
-        engine.BuildTower(new BasicTower(new GridPosition(3, 0)));
-        engine.BuildTower(new BasicTower(new GridPosition(4, 2)));
+        var towers = new[]
+        {
+            new TowerDefinition("Basique", BasicTower.Price, pos => new BasicTower(pos)),
+        };
 
-        Game = new GameViewModel(engine);
+        Game = new GameViewModel(engine, towers);
         Game.Start();
     }
 }

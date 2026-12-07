@@ -12,4 +12,8 @@ public class TowerViewModel : ViewModelBase
     // Center est en cases : x TileSize pour les pixels, - Size/2 pour centrer la forme
     public double ScreenX => Model.Center.X * DisplayConstants.TileSize - Size / 2;
     public double ScreenY => Model.Center.Y * DisplayConstants.TileSize - Size / 2;
+
+    public double RangeDiameter => Model.Range * 2 * DisplayConstants.TileSize;
+    public double RangeX => Model.Center.X * DisplayConstants.TileSize - RangeDiameter / 2;
+    public double RangeY => Model.Center.Y * DisplayConstants.TileSize - RangeDiameter / 2;
 }
