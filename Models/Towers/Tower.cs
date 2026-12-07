@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Enemies;
 using Targeting;
+using System;
 
 public abstract class Tower
 {
@@ -15,6 +16,7 @@ public abstract class Tower
     public double FireRate { get; protected set; }
     public int Cost { get; }
     public ITargetingStrategy Targeting { get; set; } = new NearestTargeting();
+    public event Action<Tower, Vector2>? Fired;
 
     private double _cooldown;
 
@@ -44,6 +46,8 @@ public abstract class Tower
 
         Attack(target, enemies);
         _cooldown = 1.0 / FireRate;
+
+        Fired?.Invoke(this, target.Position);
     }
 
     protected abstract void Attack(Enemy target, IEnumerable<Enemy> allEnemies);

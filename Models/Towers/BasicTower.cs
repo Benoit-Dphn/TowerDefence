@@ -5,6 +5,7 @@ namespace TowerDefence.Models.Towers;
 
 public class BasicTower : Tower
 {
+    public const int Price = 50;
     public BasicTower(GridPosition position)
         : base(position, cost: 50)
     {
