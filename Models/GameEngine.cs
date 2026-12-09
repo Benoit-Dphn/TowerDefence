@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using TowerDefence.Models.Enemies;
@@ -20,6 +21,9 @@ public class GameEngine
     public int Gold { get; private set; }
     public int BaseHealth { get; private set; }
     public GameState State { get; private set; } = GameState.Playing;
+
+    public event Action<Tower, Vector2>? TowerFired;
+    private void OnTowerFired(Tower tower, Vector2 target) => TowerFired?.Invoke(tower, target);
 
     public GameEngine(Map map, int startingGold = 100, int baseHealth = 20, WaveSpawner? spawner = null)
     {
@@ -44,6 +48,7 @@ public class GameEngine
         Gold -= tower.Cost;
         Map[p.X, p.Y].Tower = tower;
         _towers.Add(tower);
+        tower.Fired += OnTowerFired;
         return true;
     }
 

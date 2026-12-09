@@ -25,6 +25,7 @@ public class GameViewModel : ViewModelBase
     public ObservableCollection<TowerViewModel> Towers { get; } = new();
     public ObservableCollection<EnemyViewModel> Enemies { get; } = new();
     public ObservableCollection<TowerOptionViewModel> TowerOptions { get; } = new();
+    public ObservableCollection<ShotViewModel> Shots { get; } = new();
 
     public int Gold => _engine.Gold;
     public int BaseHealth => _engine.BaseHealth;
@@ -69,6 +70,7 @@ public class GameViewModel : ViewModelBase
         foreach (var definition in towerDefinitions)
             TowerOptions.Add(new TowerOptionViewModel(definition, SelectOption));
 
+        _engine.TowerFired += OnTowerFired;
         _timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(16) };
         _timer.Tick += (_, _) => OnTick();
 
@@ -121,6 +123,8 @@ public class GameViewModel : ViewModelBase
 
         foreach (var option in TowerOptions)
             option.Refresh(_engine.Gold, ReferenceEquals(option, _selectedOption));
+
+        NotifyGhost();
     }
 
     private void OnTick()
@@ -128,6 +132,10 @@ public class GameViewModel : ViewModelBase
         var now = _clock.Elapsed;
         double dt = Math.Min((now - _lastTick).TotalSeconds, 0.1);
         _lastTick = now;
+
+        for (int i = Shots.Count - 1; i >= 0; i--)
+            if (Shots[i].Tick(dt))
+                Shots.RemoveAt(i);
 
         _engine.Update(dt);
 
@@ -196,5 +204,14 @@ public class GameViewModel : ViewModelBase
     {
         _hoverCell = null;
         NotifyGhost();
+    }
+
+    private void OnTowerFired(Tower tower, Vector2 target)
+    {
+        double size = DisplayConstants.TileSize;
+
+        Shots.Add(new ShotViewModel(
+            tower.Center.X * size, tower.Center.Y * size,   // cases → pixels
+            target.X * size, target.Y * size));
     }
 }

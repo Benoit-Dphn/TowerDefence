@@ -65,7 +65,7 @@ public class TowerTests
     [Fact]
     public void Tower_raises_Fired_when_it_shoots()
     {
-        var tower = new BasicTower(new GridPosition(5, 5));
+        var tower = NewTower();
         var enemy = EnemyAt(6.5, 5.5);
         int shots = 0;
         tower.Fired += (_, _) => shots++;
@@ -73,5 +73,17 @@ public class TowerTests
         tower.Update(0.016, new[] { enemy });
 
         Assert.Equal(1, shots);
+    }
+
+    [Fact]
+    public void Tower_does_not_raise_Fired_without_target()
+    {
+        var tower = NewTower();
+        int shots = 0;
+        tower.Fired += (_, _) => shots++;
+
+        tower.Update(0.016, new[] { EnemyAt(0.5, 0.5) });   // hors de portée
+
+        Assert.Equal(0, shots);
     }
 }

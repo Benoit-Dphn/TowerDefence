@@ -126,4 +126,18 @@ public class GameEngineTests
 
         Assert.Equal(GameState.Lost, engine.State);
     }
+
+    [Fact]
+    public void Engine_relays_tower_shots()
+    {
+        var engine = NewEngine(gold: 100);
+        engine.BuildTower(new BasicTower(new GridPosition(1, 1)));
+        engine.Spawn(new TankEnemy(engine.Path));   // 200 PV : survit au tir
+        int shots = 0;
+        engine.TowerFired += (_, _) => shots++;
+
+        engine.Update(0.016);
+
+        Assert.Equal(1, shots);
+    }
 }

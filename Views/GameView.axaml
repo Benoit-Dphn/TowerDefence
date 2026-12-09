@@ -90,6 +90,18 @@
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>
+        <ItemsControl ItemsSource="{Binding Shots}" IsHitTestVisible="False">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><Canvas/></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:ShotViewModel">
+              <Line StartPoint="{Binding Start}" EndPoint="{Binding End}"
+                    Stroke="Gold" StrokeThickness="3"
+                    Opacity="{Binding Opacity}"/>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
         <Canvas IsHitTestVisible="False" IsVisible="{Binding IsGhostVisible}">
           <Ellipse Canvas.Left="{Binding GhostRangeX}" Canvas.Top="{Binding GhostRangeY}"
                   Width="{Binding GhostRangeDiameter}" Height="{Binding GhostRangeDiameter}"
