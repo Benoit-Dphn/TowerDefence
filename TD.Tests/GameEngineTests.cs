@@ -234,4 +234,87 @@ public class GameEngineTests
         Assert.False(engine.BuildTower(
             new BasicTower(new GridPosition(1, 1))));
     }
+
+    [Fact]
+    public void Upgrade_increases_level_and_stats()
+    {
+        var engine = NewEngine(gold: 100);
+        var tower = new BasicTower(new GridPosition(1, 1));
+        engine.BuildTower(tower);
+
+        Assert.True(engine.UpgradeTower(tower));
+
+        Assert.Equal(2, tower.Level);
+        Assert.Equal(12.5, tower.Damage, 5);
+        Assert.Equal(2.75, tower.Range, 5);
+        Assert.Equal(25, engine.Gold);
+    }
+
+    [Fact]
+    public void Upgrade_refused_without_enough_gold()
+    {
+        var engine = NewEngine(gold: 50);
+        var tower = new BasicTower(new GridPosition(1, 1));
+        engine.BuildTower(tower);
+
+        Assert.False(engine.UpgradeTower(tower));
+        Assert.Equal(1, tower.Level);
+        Assert.Equal(0, engine.Gold);
+    }
+
+    [Fact]
+    public void Tower_cannot_exceed_max_level()
+    {
+        var engine = NewEngine(gold: 500);
+        var tower = new BasicTower(new GridPosition(1, 1));
+        engine.BuildTower(tower);
+
+        Assert.True(engine.UpgradeTower(tower));
+        Assert.True(engine.UpgradeTower(tower));
+        Assert.False(engine.UpgradeTower(tower));
+
+        Assert.Equal(3, tower.Level);
+        Assert.Equal(375, engine.Gold);
+    }
+
+    [Fact]
+    public void Sell_refunds_gold_and_frees_tile()
+    {
+        var engine = NewEngine(gold: 100);
+        var tower = new BasicTower(new GridPosition(1, 1));
+        engine.BuildTower(tower);
+
+        Assert.True(engine.SellTower(tower));
+
+        Assert.Equal(75, engine.Gold);
+        Assert.Empty(engine.Towers);
+        Assert.Null(engine.Map[1, 1].Tower);
+        Assert.True(engine.Map[1, 1].CanBuild);
+    }
+
+    [Fact]
+    public void Sell_includes_upgrade_in_refund()
+    {
+        var engine = NewEngine(gold: 100);
+        var tower = new BasicTower(new GridPosition(1, 1));
+
+        engine.BuildTower(tower);
+        engine.UpgradeTower(tower);
+        engine.SellTower(tower);
+
+        Assert.Equal(62, engine.Gold);
+    }
+
+    [Fact]
+    public void Tower_cannot_be_sold_twice()
+    {
+        var engine = NewEngine(gold: 100);
+        var tower = new BasicTower(new GridPosition(1, 1));
+        engine.BuildTower(tower);
+
+        Assert.True(engine.SellTower(tower));
+        Assert.False(engine.SellTower(tower));
+
+        Assert.Equal(75, engine.Gold);
+    }
 }

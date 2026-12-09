@@ -22,6 +22,14 @@ public abstract class Tower
 
     public Vector2 Center => new(Position.X + 0.5, Position.Y + 0.5);
 
+    public const int MaxLevel = 3;
+
+    public bool CanUpgrade => Level < MaxLevel;
+    public int UpgradeCost => Cost * Level / 2;
+
+    public int TotalInvested { get; private set; }
+    public int SellValue => TotalInvested / 2;
+
     public bool IsInRange(Enemy enemy)
     {
         double dx = enemy.Position.X - Center.X;
@@ -33,6 +41,7 @@ public abstract class Tower
     {
         Position = position;
         Cost = cost;
+        TotalInvested = cost;
     }
 
     public void Update(double dt, IEnumerable<Enemy> enemies)
@@ -50,4 +59,17 @@ public abstract class Tower
     }
 
     protected abstract void Attack(Enemy target, IEnumerable<Enemy> allEnemies);
+
+    internal bool Upgrade()
+    {
+        if (!CanUpgrade) return false;
+
+        TotalInvested += UpgradeCost;
+
+        Level++;
+        Damage *= 1.25;
+        Range *= 1.10;
+
+        return true;
+    }
 }

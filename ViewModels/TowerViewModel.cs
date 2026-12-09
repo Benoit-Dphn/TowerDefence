@@ -16,4 +16,23 @@ public class TowerViewModel : ViewModelBase
     public double RangeDiameter => Model.Range * 2 * DisplayConstants.TileSize;
     public double RangeX => Model.Center.X * DisplayConstants.TileSize - RangeDiameter / 2;
     public double RangeY => Model.Center.Y * DisplayConstants.TileSize - RangeDiameter / 2;
+
+    public int Level => Model.Level;
+    public double Damage => Model.Damage;
+    public double Range => Model.Range;
+    public int UpgradeCost => Model.UpgradeCost;
+    public int SellValue => Model.SellValue;
+
+    public void Refresh()
+    {
+        OnPropertyChanged(nameof(Level));
+        OnPropertyChanged(nameof(Damage));
+        OnPropertyChanged(nameof(Range));
+        OnPropertyChanged(nameof(UpgradeCost));
+        OnPropertyChanged(nameof(SellValue));
+
+        OnPropertyChanged(nameof(RangeDiameter));
+        OnPropertyChanged(nameof(RangeX));
+        OnPropertyChanged(nameof(RangeY));
+    }
 }

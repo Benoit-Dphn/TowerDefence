@@ -8,13 +8,12 @@
     <StackPanel Orientation="Horizontal" Spacing="24">
       <TextBlock Text="{Binding Gold, StringFormat='Or : {0}'}"/>
       <TextBlock Text="{Binding BaseHealth, StringFormat='PV base : {0}'}"/>
-      <TextBlock Text="{Binding State}"/>
       <TextBlock Text="{Binding Message}" Foreground="OrangeRed"/>
       <TextBlock Text="{Binding State}" FontWeight="Bold"/>
-      <Button Content="Démarrer" Command="{Binding StartCommand}"/>
+      <Button Content="Start" Command="{Binding StartCommand}"/>
       <Button Content="Pause" Command="{Binding PauseCommand}"/>
-      <Button Content="Reprendre" Command="{Binding ResumeCommand}"/>
-      <Button Content="Rejouer" Command="{Binding RestartCommand}"/>
+      <Button Content="Resume" Command="{Binding ResumeCommand}"/>
+      <Button Content="Reload" Command="{Binding RestartCommand}"/>
     </StackPanel>
 
     <StackPanel Orientation="Horizontal" Spacing="12">
@@ -143,7 +142,14 @@
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
-
+          <StackPanel Spacing="6" IsVisible="{Binding HasSelectedTower}">
+            <TextBlock Text="Selected tower" FontWeight="Bold"/>
+            <TextBlock Text="{Binding SelectedTower.Level, StringFormat='Level : {0}'}"/>
+            <TextBlock Text="{Binding SelectedTower.Damage, StringFormat='Damages : {0:F1}'}"/>
+            <TextBlock Text="{Binding SelectedTower.Range, StringFormat='Range : {0:F2}'}"/>
+            <Button Command="{Binding UpgradeCommand}" Content="{Binding SelectedTower.UpgradeCost, StringFormat='Ugrade ({0} or)'}"/>               
+            <Button Command="{Binding SellCommand}" Content="{Binding SelectedTower.SellValue, StringFormat='Sell ({0} or)'}"/>
+          </StackPanel>
         </StackPanel>
       </Border>
 

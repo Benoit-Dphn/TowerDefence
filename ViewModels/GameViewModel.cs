@@ -40,6 +40,11 @@ public class GameViewModel : ViewModelBase
     public int BaseHealth => _engine.BaseHealth;
     public GameState State => _engine.State;
 
+    public TowerViewModel? SelectedTower { get; private set; }
+    public bool HasSelectedTower => SelectedTower != null;
+    public RelayCommand UpgradeCommand { get; }
+    public RelayCommand SellCommand { get; }
+
     public bool IsGhostVisible => _selectedOption != null && _hoverCell != null;
 
     public double GhostX => (_hoverCell?.X ?? 0) * DisplayConstants.TileSize;
@@ -88,14 +93,14 @@ public class GameViewModel : ViewModelBase
         _timer.Tick += (_, _) => OnTick();
 
         StartCommand = new RelayCommand(Start, () => State == GameState.Ready);
-
         PauseCommand = new RelayCommand(Pause, () => State == GameState.Playing);
-
         ResumeCommand = new RelayCommand(Resume, () => State == GameState.Paused);
-
         RestartCommand = new RelayCommand(Restart);
 
-        RefreshOptions();   // état correct dès le premier affichage
+        UpgradeCommand = new RelayCommand(UpgradeSelectedTower, () => SelectedTower != null && _engine.CanUpgradeTower(SelectedTower.Model));
+        SellCommand = new RelayCommand(SellSelectedTower, () => SelectedTower != null && _engine.CanSellTower(SelectedTower.Model));
+
+        RefreshOptions();
     }
 
     private void StartTimer()
@@ -125,6 +130,7 @@ public class GameViewModel : ViewModelBase
     }
     public void Restart()
     {
+        SelectTower(null);
         Stop();
 
         _engine.TowerFired -= OnTowerFired;
@@ -155,19 +161,40 @@ public class GameViewModel : ViewModelBase
     // Appelé par la View, en pixels relatifs à la carte.
     public void OnBoardClicked(double pixelX, double pixelY)
     {
-        if (_selectedOption == null) return;
-
         int x = (int)Math.Floor(pixelX / DisplayConstants.TileSize);
         int y = (int)Math.Floor(pixelY / DisplayConstants.TileSize);
 
-        var tower = _selectedOption.Definition.Create(new GridPosition(x, y));
+        if (!_engine.Map.IsInside(x, y)) return;
 
-        Message = _engine.BuildTower(tower) ? "" : "Impossible de construire ici.";
+        var existingTower = _engine.Map[x, y].Tower;
+
+        if (existingTower != null)
+        {
+            CancelSelection();
+
+            SelectTower(Towers.FirstOrDefault(
+                vm => ReferenceEquals(vm.Model, existingTower)));
+
+            return;
+        }
+
+        SelectTower(null);
+
+        if (_selectedOption == null) return;
+
+        var tower = _selectedOption.Definition.Create(
+            new GridPosition(x, y));
+
+        Message = _engine.BuildTower(tower)
+            ? ""
+            : "Impossible de construire ici.";
+
         RefreshView();
     }
 
     public void CancelSelection()
     {
+        SelectTower(null);
         _selectedOption = null;
         Message = "";
         RefreshOptions();
@@ -175,7 +202,7 @@ public class GameViewModel : ViewModelBase
 
     private void SelectOption(TowerOptionViewModel option)
     {
-        // un second clic sur la même tour annule la sélection
+        SelectTower(null);
         _selectedOption = ReferenceEquals(_selectedOption, option) ? null : option;
         Message = _selectedOption == null ? "" : $"Cliquez sur une case verte : {_selectedOption.Name}";
         RefreshOptions();
@@ -183,7 +210,6 @@ public class GameViewModel : ViewModelBase
 
     private void RefreshOptions()
     {
-        // plus assez d'or pour la tour choisie : on annule la sélection
         if (_selectedOption != null && _engine.Gold < _selectedOption.Cost)
             _selectedOption = null;
 
@@ -230,6 +256,9 @@ public class GameViewModel : ViewModelBase
         ResumeCommand.NotifyCanExecuteChanged();
 
         NotifyGhost();
+
+        UpgradeCommand.NotifyCanExecuteChanged();
+        SellCommand.NotifyCanExecuteChanged();
     }
 
     private static void Sync<TModel, TVm>(
@@ -283,5 +312,36 @@ public class GameViewModel : ViewModelBase
         Shots.Add(new ShotViewModel(
             tower.Center.X * size, tower.Center.Y * size,   // cases → pixels
             target.X * size, target.Y * size));
+    }
+
+    private void SelectTower(TowerViewModel? tower)
+    {
+        SelectedTower = tower;
+
+        OnPropertyChanged(nameof(SelectedTower));
+        OnPropertyChanged(nameof(HasSelectedTower));
+
+        UpgradeCommand.NotifyCanExecuteChanged();
+        SellCommand.NotifyCanExecuteChanged();
+    }
+
+    private void UpgradeSelectedTower()
+    {
+        if (SelectedTower == null) return;
+
+        _engine.UpgradeTower(SelectedTower.Model);
+
+        SelectedTower.Refresh();
+        RefreshView();
+    }
+
+    private void SellSelectedTower()
+    {
+        if (SelectedTower == null) return;
+
+        if (_engine.SellTower(SelectedTower.Model))
+            SelectTower(null);
+
+        RefreshView();
     }
 }

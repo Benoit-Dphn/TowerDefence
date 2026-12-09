@@ -25,6 +25,8 @@ public class GameEngine
     public event Action<Tower, Vector2>? TowerFired;
     private void OnTowerFired(Tower tower, Vector2 target) => TowerFired?.Invoke(tower, target);
 
+    public bool CanManageTowers => State == GameState.Ready || State == GameState.Playing;
+
     public void Start()
     {
         if (State == GameState.Ready)
@@ -62,6 +64,7 @@ public class GameEngine
         if (!Map.IsInside(p.X, p.Y)) return false;
         if (!Map[p.X, p.Y].CanBuild) return false;
         if (Gold < tower.Cost) return false;
+        if (!CanManageTowers) return false;
 
         Gold -= tower.Cost;
         Map[p.X, p.Y].Tower = tower;
@@ -101,5 +104,45 @@ public class GameEngine
         {
             State = GameState.Won;
         }
+    }
+
+    public bool CanUpgradeTower(Tower tower)
+    {
+        return CanManageTowers
+            && _towers.Contains(tower)
+            && tower.CanUpgrade
+            && Gold >= tower.UpgradeCost;
+    }
+
+    public bool UpgradeTower(Tower tower)
+    {
+        if (!CanUpgradeTower(tower)) return false;
+
+        int price = tower.UpgradeCost;
+
+        if (!tower.Upgrade()) return false;
+
+        Gold -= price;
+        return true;
+    }
+
+    public bool CanSellTower(Tower tower)
+    {
+        return CanManageTowers
+            && _towers.Contains(tower);
+    }
+
+    public bool SellTower(Tower tower)
+    {
+        if (!CanSellTower(tower)) return false;
+
+        Gold += tower.SellValue;
+
+        tower.Fired -= OnTowerFired;
+        _towers.Remove(tower);
+
+        Map[tower.Position.X, tower.Position.Y].Tower = null;
+
+        return true;
     }
 }
