@@ -46,7 +46,6 @@ public abstract class Tower
 
         Attack(target, enemies);
         _cooldown = 1.0 / FireRate;
-
         Fired?.Invoke(this, target.Position);
     }
 
