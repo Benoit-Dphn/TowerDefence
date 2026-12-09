@@ -20,10 +20,28 @@ public class GameEngine
 
     public int Gold { get; private set; }
     public int BaseHealth { get; private set; }
-    public GameState State { get; private set; } = GameState.Playing;
+    public GameState State { get; private set; } = GameState.Ready;
 
     public event Action<Tower, Vector2>? TowerFired;
     private void OnTowerFired(Tower tower, Vector2 target) => TowerFired?.Invoke(tower, target);
+
+    public void Start()
+    {
+        if (State == GameState.Ready)
+            State = GameState.Playing;
+    }
+
+    public void Pause()
+    {
+        if (State == GameState.Playing)
+            State = GameState.Paused;
+    }
+
+    public void Resume()
+    {
+        if (State == GameState.Paused)
+            State = GameState.Playing;
+    }
 
     public GameEngine(Map map, int startingGold = 100, int baseHealth = 20, WaveSpawner? spawner = null)
     {
@@ -40,7 +58,7 @@ public class GameEngine
     {
         var p = tower.Position;
 
-        if (State != GameState.Playing) return false;
+        if (State != GameState.Playing && State != GameState.Ready) return false;
         if (!Map.IsInside(p.X, p.Y)) return false;
         if (!Map[p.X, p.Y].CanBuild) return false;
         if (Gold < tower.Cost) return false;

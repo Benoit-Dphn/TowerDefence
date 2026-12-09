@@ -56,6 +56,7 @@ public class GameEngineTests
     public void Enemy_reaching_base_hurts_it_and_is_removed()
     {
         var engine = NewEngine(baseHealth: 20);
+        engine.Start();
         engine.Spawn(new FastEnemy(engine.Path));      // dégâts : 1
 
         engine.Update(10);                             // largement assez pour arriver
@@ -68,6 +69,7 @@ public class GameEngineTests
     public void Dead_enemy_gives_gold_and_is_removed()
     {
         var engine = NewEngine(gold: 0);
+        engine.Start();
         var enemy = new FastEnemy(engine.Path);        // récompense : 10
         engine.Spawn(enemy);
         enemy.TakeDamage(999);
@@ -82,6 +84,7 @@ public class GameEngineTests
     public void Game_is_lost_when_base_health_reaches_zero()
     {
         var engine = NewEngine(baseHealth: 1);
+        engine.Start();
         engine.Spawn(new FastEnemy(engine.Path));
 
         engine.Update(10);
@@ -97,6 +100,7 @@ public class GameEngineTests
         var spawner = new WaveSpawner(new[] { new SpawnGroup(1, 1.0, p => new FastEnemy(p)) });
         var engine = new GameEngine(map, spawner: spawner);
 
+        engine.Start();
         engine.Update(10);   // l'ennemi apparaît, arrive à la base (19 PV restants)
 
         Assert.Equal(GameState.Won, engine.State);
@@ -109,6 +113,7 @@ public class GameEngineTests
         var spawner = new WaveSpawner(new[] { new SpawnGroup(1, 1.0, p => new FastEnemy(p)) });
         var engine = new GameEngine(map, spawner: spawner);
 
+        engine.Start();
         engine.Update(0.016);   // spawn, mais l'ennemi est encore en route
 
         Assert.Equal(GameState.Playing, engine.State);
@@ -122,6 +127,7 @@ public class GameEngineTests
         var spawner = new WaveSpawner(new[] { new SpawnGroup(1, 1.0, p => new FastEnemy(p)) });
         var engine = new GameEngine(map, baseHealth: 1, spawner: spawner);
 
+        engine.Start();
         engine.Update(10);   // dernier ennemi, mais il tue la base
 
         Assert.Equal(GameState.Lost, engine.State);
@@ -131,6 +137,7 @@ public class GameEngineTests
     public void Engine_relays_tower_shots()
     {
         var engine = NewEngine(gold: 100);
+        engine.Start();
         engine.BuildTower(new BasicTower(new GridPosition(1, 1)));
         engine.Spawn(new TankEnemy(engine.Path));   // 200 PV : survit au tir
         int shots = 0;
@@ -139,5 +146,92 @@ public class GameEngineTests
         engine.Update(0.016);
 
         Assert.Equal(1, shots);
+    }
+
+    [Fact]
+    public void Game_initially_waits_to_start()
+    {
+        var engine = NewEngine();
+
+        Assert.Equal(GameState.Ready, engine.State);
+    }
+
+    [Fact]
+    public void Start_changes_state_to_playing()
+    {
+        var engine = NewEngine();
+
+        engine.Start();
+
+        Assert.Equal(GameState.Playing, engine.State);
+    }
+
+    [Fact]
+    public void Enemy_does_not_move_before_start()
+    {
+        var engine = NewEngine();
+        var enemy = new FastEnemy(engine.Path);
+        engine.Spawn(enemy);
+
+        var position = enemy.Position;
+        engine.Update(1.0);
+
+        Assert.Equal(position, enemy.Position);
+    }
+
+    [Fact]
+    public void Pause_freezes_enemies()
+    {
+        var engine = NewEngine();
+        var enemy = new FastEnemy(engine.Path);
+        engine.Spawn(enemy);
+
+        engine.Start();
+        engine.Pause();
+
+        var position = enemy.Position;
+        engine.Update(1.0);
+
+        Assert.Equal(GameState.Paused, engine.State);
+        Assert.Equal(position, enemy.Position);
+    }
+
+    [Fact]
+    public void Resume_allows_enemies_to_move()
+    {
+        var engine = NewEngine();
+        var enemy = new FastEnemy(engine.Path);
+        engine.Spawn(enemy);
+
+        engine.Start();
+        engine.Pause();
+        engine.Resume();
+
+        var position = enemy.Position;
+        engine.Update(0.1);
+
+        Assert.Equal(GameState.Playing, engine.State);
+        Assert.NotEqual(position, enemy.Position);
+    }
+
+    [Fact]
+    public void Building_is_allowed_before_start()
+    {
+        var engine = NewEngine();
+
+        Assert.True(engine.BuildTower(
+            new BasicTower(new GridPosition(1, 1))));
+    }
+
+    [Fact]
+    public void Building_is_refused_during_pause()
+    {
+        var engine = NewEngine();
+
+        engine.Start();
+        engine.Pause();
+
+        Assert.False(engine.BuildTower(
+            new BasicTower(new GridPosition(1, 1))));
     }
 }

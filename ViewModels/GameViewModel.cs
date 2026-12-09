@@ -7,15 +7,24 @@ using Avalonia.Threading;
 using Avalonia.Media;
 using TowerDefence.Models;
 using TowerDefence.Models.Towers;
+using CommunityToolkit.Mvvm.Input;
+using System.Data;
 
 namespace TowerDefence.ViewModels;
 
 public class GameViewModel : ViewModelBase
 {
-    private readonly GameEngine _engine;
+    private GameEngine _engine;
     private readonly DispatcherTimer _timer;
     private readonly Stopwatch _clock = new();
     private TimeSpan _lastTick;
+
+    private readonly Func<GameEngine> _createEngine;
+
+    public RelayCommand StartCommand { get; }
+    public RelayCommand PauseCommand { get; }
+    public RelayCommand ResumeCommand { get; }
+    public RelayCommand RestartCommand { get; }
 
     private TowerOptionViewModel? _selectedOption;
     private string _message = "";
@@ -48,7 +57,8 @@ public class GameViewModel : ViewModelBase
         && _hoverCell is { } cell
         && _engine.Map.IsInside(cell.X, cell.Y)
         && _engine.Map[cell.X, cell.Y].CanBuild
-        && _engine.Gold >= _selectedOption.Cost;
+        && _engine.Gold >= _selectedOption.Cost
+        && (State == GameState.Ready || State == GameState.Playing);
 
     public string Message
     {
@@ -59,9 +69,12 @@ public class GameViewModel : ViewModelBase
     public double BoardWidth => _engine.Map.Width * DisplayConstants.TileSize;
     public double BoardHeight => _engine.Map.Height * DisplayConstants.TileSize;
 
-    public GameViewModel(GameEngine engine, IEnumerable<TowerDefinition> towerDefinitions)
+    public GameViewModel(Func<GameEngine> createEngine, IEnumerable<TowerDefinition> towerDefinitions)
     {
-        _engine = engine;
+        _createEngine = createEngine;
+        _engine = createEngine();
+
+        var engine = _engine;
 
         for (int y = 0; y < engine.Map.Height; y++)
             for (int x = 0; x < engine.Map.Width; x++)
@@ -74,16 +87,69 @@ public class GameViewModel : ViewModelBase
         _timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(16) };
         _timer.Tick += (_, _) => OnTick();
 
+        StartCommand = new RelayCommand(Start, () => State == GameState.Ready);
+
+        PauseCommand = new RelayCommand(Pause, () => State == GameState.Playing);
+
+        ResumeCommand = new RelayCommand(Resume, () => State == GameState.Paused);
+
+        RestartCommand = new RelayCommand(Restart);
+
         RefreshOptions();   // état correct dès le premier affichage
     }
 
-    public void Start()
+    private void StartTimer()
     {
-        _clock.Start();
+        _clock.Restart();
         _lastTick = _clock.Elapsed;
         _timer.Start();
     }
+    public void Start()
+    {
+        _engine.Start();
+        StartTimer();
+        RefreshView();
+    }
+    public void Pause()
+    {
+        _engine.Pause();
+        Stop();
+        RefreshView();
+    }
 
+    public void Resume()
+    {
+        _engine.Resume();
+        StartTimer();
+        RefreshView();
+    }
+    public void Restart()
+    {
+        Stop();
+
+        _engine.TowerFired -= OnTowerFired;
+        _engine = _createEngine();
+        _engine.TowerFired += OnTowerFired;
+
+        Towers.Clear();
+        Enemies.Clear();
+        Shots.Clear();
+        Tiles.Clear();
+
+        for (int y = 0; y < _engine.Map.Height; y++)
+            for (int x = 0; x < _engine.Map.Width; x++)
+                Tiles.Add(new TileViewModel(
+                    _engine.Map[x, y], x, y));
+
+        _selectedOption = null;
+        _hoverCell = null;
+        Message = "";
+
+        OnPropertyChanged(nameof(BoardWidth));
+        OnPropertyChanged(nameof(BoardHeight));
+
+        RefreshView();
+    }
     public void Stop() => _timer.Stop();
 
     // Appelé par la View, en pixels relatifs à la carte.
@@ -158,6 +224,10 @@ public class GameViewModel : ViewModelBase
         OnPropertyChanged(nameof(State));
 
         RefreshOptions();
+
+        StartCommand.NotifyCanExecuteChanged();
+        PauseCommand.NotifyCanExecuteChanged();
+        ResumeCommand.NotifyCanExecuteChanged();
 
         NotifyGhost();
     }

@@ -10,6 +10,11 @@
       <TextBlock Text="{Binding BaseHealth, StringFormat='PV base : {0}'}"/>
       <TextBlock Text="{Binding State}"/>
       <TextBlock Text="{Binding Message}" Foreground="OrangeRed"/>
+      <TextBlock Text="{Binding State}" FontWeight="Bold"/>
+      <Button Content="Démarrer" Command="{Binding StartCommand}"/>
+      <Button Content="Pause" Command="{Binding PauseCommand}"/>
+      <Button Content="Reprendre" Command="{Binding ResumeCommand}"/>
+      <Button Content="Rejouer" Command="{Binding RestartCommand}"/>
     </StackPanel>
 
     <StackPanel Orientation="Horizontal" Spacing="12">

@@ -9,16 +9,21 @@ public class MainViewModel : ViewModelBase
 {
     public GameViewModel Game { get; }
 
-    public MainViewModel()
+    private static GameEngine CreateEngine()
     {
         var spawner = new WaveSpawner(new[]
         {
-            new SpawnGroup(5, 2.0, p => new FastEnemy(p)),
-            new SpawnGroup(2, 3.0, p => new TankEnemy(p)),
-        });
+                new SpawnGroup(5, 2.0, p => new FastEnemy(p)),
+                new SpawnGroup(2, 3.0, p => new TankEnemy(p)),
+            });
 
-        var engine = new GameEngine(MapParser.Parse(Levels.Level1), spawner: spawner);
+        return new GameEngine(
+            MapParser.Parse(Levels.Level1),
+            spawner: spawner);
+    }
 
+    public MainViewModel()
+    {
         var towers = new[]
         {
             new TowerDefinition("Basique", BasicTower.Price,
@@ -31,7 +36,6 @@ public class MainViewModel : ViewModelBase
                 pos => new SlowTower(pos)),
         };
 
-        Game = new GameViewModel(engine, towers);
-        Game.Start();
+        Game = new GameViewModel(CreateEngine, towers);
     }
 }
