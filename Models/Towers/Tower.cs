@@ -40,7 +40,7 @@ public abstract class Tower
         _cooldown -= dt;
         if (_cooldown > 0) return;
 
-        var inRange = enemies.Where(e => IsInRange(e));
+        var inRange = enemies.Where(e => e.IsAlive && IsInRange(e));
         var target = Targeting.SelectTarget(this, inRange);
         if (target == null) return;
 

@@ -60,24 +60,16 @@ public class GameEngine
             foreach (var enemy in _spawner.Update(dt, Path))
                 _enemies.Add(enemy);
 
-        // 1. ralentissements remis à zéro (les tours le réappliquent ensuite)
-        foreach (var enemy in _enemies)
-            enemy.SpeedMultiplier = 1.0;
-
-        // 2. les ennemis avancent
         foreach (var enemy in _enemies)
             enemy.Update(dt);
 
-        // 3. ceux qui sont arrivés à la base : dégâts, puis retrait
         foreach (var enemy in _enemies.Where(e => e.HasReachedBase))
             BaseHealth -= enemy.BaseDamage;
         _enemies.RemoveAll(e => e.HasReachedBase);
 
-        // 4. les tours tirent sur ceux qui restent
         foreach (var tower in _towers)
             tower.Update(dt, _enemies);
 
-        // 5. les morts : récompense, puis retrait
         foreach (var enemy in _enemies.Where(e => !e.IsAlive))
             Gold += enemy.Reward;
         _enemies.RemoveAll(e => !e.IsAlive);

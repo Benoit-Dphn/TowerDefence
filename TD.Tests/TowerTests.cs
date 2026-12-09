@@ -86,4 +86,57 @@ public class TowerTests
 
         Assert.Equal(0, shots);
     }
+
+    [Fact]
+    public void AreaTower_damages_multiple_enemies()
+    {
+        var tower = new AreaTower(new GridPosition(5, 5));
+        var target = EnemyAt(6.5, 5.5);
+        var nearby = EnemyAt(7.5, 5.5);
+
+        tower.Update(0.016, new[] { target, nearby });
+
+        Assert.Equal(185, target.Health);
+        Assert.Equal(185, nearby.Health);
+    }
+
+    [Fact]
+    public void AreaTower_ignores_enemies_outside_blast()
+    {
+        var tower = new AreaTower(new GridPosition(5, 5));
+        var target = EnemyAt(6.5, 5.5);
+        var other = EnemyAt(8, 5.5);
+
+        tower.Update(0.016, new[] { target, other });
+
+        Assert.Equal(185, target.Health);
+        Assert.Equal(200, other.Health);
+    }
+
+    [Fact]
+    public void SlowTower_damages_and_slows_enemy()
+    {
+        var tower = new SlowTower(new GridPosition(5, 5));
+        var enemy = EnemyAt(6.5, 5.5);
+
+        tower.Update(0.016, new[] { enemy });
+
+        Assert.Equal(198, enemy.Health);
+        Assert.Equal(0.5, enemy.SpeedMultiplier);
+    }
+
+    [Fact]
+    public void Tower_ignores_dead_enemies()
+    {
+        var tower = NewTower();
+        var dead = EnemyAt(6.5, 5.5);
+        var alive = EnemyAt(7.5, 5.5);
+
+        dead.TakeDamage(200);
+
+        tower.Update(0.016, new[] { dead, alive });
+
+        Assert.Equal(0, dead.Health);
+        Assert.Equal(190, alive.Health);
+    }
 }

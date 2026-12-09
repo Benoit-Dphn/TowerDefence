@@ -36,6 +36,14 @@ public abstract class Enemy : IDamageable
 
     public void TakeDamage(double amount) => Health -= amount;
 
+    private double _slowRemaining;
+
+    public void ApplySlow(double duration)
+    {
+        SpeedMultiplier = 0.5;
+        _slowRemaining = Math.Max(_slowRemaining, duration);
+    }
+
     public void Update(double dt)
     {
         if (!IsAlive || HasReachedBase) return;
@@ -66,5 +74,10 @@ public abstract class Enemy : IDamageable
         }
 
         if (_next >= _path.Count) HasReachedBase = true;
+
+        _slowRemaining = Math.Max(0, _slowRemaining - dt);
+
+        if (_slowRemaining == 0)
+            SpeedMultiplier = 1.0;
     }
 }

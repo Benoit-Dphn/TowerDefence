@@ -58,4 +58,40 @@ public class EnemyTests
     {
         Assert.Throws<ArgumentException>(() => new FastEnemy(new[] { new Vector2(0.5, 0.5) }));
     }
+
+    [Fact]
+    public void Slowed_enemy_moves_slower()
+    {
+        var enemy = new FastEnemy(Straight);
+
+        enemy.ApplySlow(1.2);
+        enemy.Update(1.0);
+
+        Assert.Equal(1.5, enemy.Position.X, 5);
+    }
+
+    [Fact]
+    public void Multiple_slows_do_not_stack()
+    {
+        var enemy = new FastEnemy(Straight);
+
+        enemy.ApplySlow(1.2);
+        enemy.ApplySlow(1.2);
+
+        Assert.Equal(0.5, enemy.SpeedMultiplier);
+    }
+
+    [Fact]
+    public void Applying_slow_again_refreshes_duration()
+    {
+        var enemy = new FastEnemy(Straight);
+
+        enemy.ApplySlow(1.2);
+        enemy.Update(1.0);
+
+        enemy.ApplySlow(1.2);
+        enemy.Update(0.5);
+
+        Assert.Equal(0.5, enemy.SpeedMultiplier);
+    }
 }

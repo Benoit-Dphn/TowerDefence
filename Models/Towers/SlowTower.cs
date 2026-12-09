@@ -1,0 +1,24 @@
+using System.Collections.Generic;
+using TowerDefence.Models.Enemies;
+
+namespace TowerDefence.Models.Towers;
+
+public class SlowTower : Tower
+{
+    public const int Price = 60;
+
+    public SlowTower(GridPosition position)
+        : base(position, cost: Price)
+    {
+        Range = 2.5;
+        Damage = 2;
+        FireRate = 1;
+    }
+
+    protected override void Attack(
+        Enemy target, IEnumerable<Enemy> allEnemies)
+    {
+        target.TakeDamage(Damage);
+        target.ApplySlow(1.2);
+    }
+}

@@ -21,7 +21,14 @@ public class MainViewModel : ViewModelBase
 
         var towers = new[]
         {
-            new TowerDefinition("Basique", BasicTower.Price, pos => new BasicTower(pos)),
+            new TowerDefinition("Basique", BasicTower.Price,
+                pos => new BasicTower(pos)),
+
+            new TowerDefinition("Zone", AreaTower.Price,
+                pos => new AreaTower(pos)),
+
+            new TowerDefinition("Gel", SlowTower.Price,
+                pos => new SlowTower(pos)),
         };
 
         Game = new GameViewModel(engine, towers);
