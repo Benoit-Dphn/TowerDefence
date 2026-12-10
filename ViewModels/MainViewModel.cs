@@ -1,7 +1,7 @@
+using System;
+using System.IO;
 using TowerDefence.Models;
-using TowerDefence.Models.Enemies;
 using TowerDefence.Models.Towers;
-using TowerDefence.Models.Waves;
 
 namespace TowerDefence.ViewModels;
 
@@ -11,16 +11,12 @@ public class MainViewModel : ViewModelBase
 
     private static GameEngine CreateEngine()
     {
-        var spawner = new WaveSpawner(new[]
-        {
-            new SpawnGroup(5, 2.0, p => new FastEnemy(p)),
-            new SpawnGroup(2, 3.0, p => new TankEnemy(p)),
-            new SpawnGroup(3, 2.5, p => new FlyingEnemy(p)),
-        });
+        string path = Path.Combine(
+            AppContext.BaseDirectory,
+            "Data",
+            "level1.json");
 
-        return new GameEngine(
-            MapParser.Parse(Levels.Level1),
-            spawner: spawner);
+        return LevelLoader.Load(path);
     }
 
     public MainViewModel()

@@ -1,0 +1,29 @@
+{
+  "startingGold": 100,
+  "baseHealth": 20,
+  "map": [
+    "S..........",
+    "#########..",
+    "........#..",
+    "..#######..",
+    "..#........",
+    "..########B"
+  ],
+  "waves": [
+    {
+      "type": "fast",
+      "count": 5,
+      "interval": 2.0
+    },
+    {
+      "type": "tank",
+      "count": 2,
+      "interval": 3.0
+    },
+    {
+      "type": "flying",
+      "count": 3,
+      "interval": 2.5
+    }
+  ]
+}
