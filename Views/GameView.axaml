@@ -90,7 +90,7 @@
           </ItemsControl.Styles>
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:EnemyViewModel">
-              <Ellipse Width="{Binding Size}" Height="{Binding Size}" Fill="Red"/>
+              <Ellipse Width="{Binding Size}" Height="{Binding Size}" Fill="{Binding Fill}"/>
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>

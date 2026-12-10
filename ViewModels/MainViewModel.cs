@@ -13,9 +13,10 @@ public class MainViewModel : ViewModelBase
     {
         var spawner = new WaveSpawner(new[]
         {
-                new SpawnGroup(5, 2.0, p => new FastEnemy(p)),
-                new SpawnGroup(2, 3.0, p => new TankEnemy(p)),
-            });
+            new SpawnGroup(5, 2.0, p => new FastEnemy(p)),
+            new SpawnGroup(2, 3.0, p => new TankEnemy(p)),
+            new SpawnGroup(3, 2.5, p => new FlyingEnemy(p)),
+        });
 
         return new GameEngine(
             MapParser.Parse(Levels.Level1),

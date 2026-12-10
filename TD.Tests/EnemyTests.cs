@@ -94,4 +94,51 @@ public class EnemyTests
 
         Assert.Equal(0.5, enemy.SpeedMultiplier);
     }
+
+    [Fact]
+    public void FlyingEnemy_has_correct_stats()
+    {
+        var enemy = new FlyingEnemy(Straight);
+
+        Assert.Equal(80, enemy.Health);
+        Assert.Equal(1.2, enemy.Speed);
+        Assert.Equal(20, enemy.Reward);
+        Assert.Equal(2, enemy.BaseDamage);
+    }
+
+    [Fact]
+    public void FlyingEnemy_ignores_path_corners()
+    {
+        var path = new[]
+        {
+            new Vector2(0, 0),
+            new Vector2(0, 4),
+            new Vector2(3, 4)
+        };
+
+        var enemy = new FlyingEnemy(path);
+
+        enemy.Update(1.0);
+
+        Assert.Equal(0.72, enemy.Position.X, 5);
+        Assert.Equal(0.96, enemy.Position.Y, 5);
+    }
+
+    [Fact]
+    public void FlyingEnemy_reaches_base_directly()
+    {
+        var path = new[]
+        {
+            new Vector2(0, 0),
+            new Vector2(0, 4),
+            new Vector2(3, 4)
+        };
+
+        var enemy = new FlyingEnemy(path);
+
+        enemy.Update(5.0);
+
+        Assert.True(enemy.HasReachedBase);
+        Assert.Equal(path[^1], enemy.Position);
+    }
 }
