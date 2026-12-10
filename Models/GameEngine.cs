@@ -21,6 +21,7 @@ public class GameEngine
     public int Gold { get; private set; }
     public int BaseHealth { get; private set; }
     public GameState State { get; private set; } = GameState.Ready;
+    public int Score => Gold + BaseHealth * 100;
 
     public event Action<Tower, Vector2>? TowerFired;
     private void OnTowerFired(Tower tower, Vector2 target) => TowerFired?.Invoke(tower, target);

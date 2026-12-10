@@ -317,4 +317,12 @@ public class GameEngineTests
 
         Assert.Equal(75, engine.Gold);
     }
+
+    [Fact]
+    public void Score_is_calculated_correctly()
+    {
+        var engine = NewEngine(gold: 100, baseHealth: 20);
+
+        Assert.Equal(2100, engine.Score);
+    }
 }

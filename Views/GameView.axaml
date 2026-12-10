@@ -152,6 +152,18 @@
             <TextBlock Text="Ciblage" FontWeight="Bold"/>
             <ComboBox ItemsSource="{Binding SelectedTower.TargetingOptions}" SelectedIndex="{Binding SelectedTower.SelectedTargetingIndex, Mode=TwoWay}" HorizontalAlignment="Stretch"/>
           </StackPanel>
+          <Separator/>
+          <TextBlock Text="HALL OF FAME" FontWeight="Bold"/>                    
+          <ItemsControl ItemsSource="{Binding Scores}">
+              <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                      <Grid ColumnDefinitions="*,Auto" Margin="0,3">                           
+                          <TextBlock Text="{Binding PlayerName}"/>
+                          <TextBlock Grid.Column="1" Text="{Binding Score}"/>                                   
+                      </Grid>
+                  </DataTemplate>
+              </ItemsControl.ItemTemplate>
+          </ItemsControl>
         </StackPanel>
       </Border>
 

@@ -1,4 +1,6 @@
 using System;
+using System.IO;
+using System.Text.Json;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
@@ -8,7 +10,7 @@ using Avalonia.Media;
 using TowerDefence.Models;
 using TowerDefence.Models.Towers;
 using CommunityToolkit.Mvvm.Input;
-using System.Data;
+using TowerDefence.Models.Score;
 
 namespace TowerDefence.ViewModels;
 
@@ -74,10 +76,27 @@ public class GameViewModel : ViewModelBase
     public double BoardWidth => _engine.Map.Width * DisplayConstants.TileSize;
     public double BoardHeight => _engine.Map.Height * DisplayConstants.TileSize;
 
-    public GameViewModel(Func<GameEngine> createEngine, IEnumerable<TowerDefinition> towerDefinitions)
+    private readonly IScoreRepository _scoreRepository;
+    private bool _scoreSaved;
+
+    public ObservableCollection<ScoreEntry> Scores { get; }
+        = new();
+
+    public int Score => _engine.Score;
+
+    private string _playerName = "Joueur";
+
+    public string PlayerName
+    {
+        get => _playerName;
+        set => SetProperty(ref _playerName, value);
+    }
+
+    public GameViewModel(Func<GameEngine> createEngine, IEnumerable<TowerDefinition> towerDefinitions, IScoreRepository scoreRepository)
     {
         _createEngine = createEngine;
         _engine = createEngine();
+        _scoreRepository = scoreRepository;
 
         var engine = _engine;
 
@@ -101,6 +120,7 @@ public class GameViewModel : ViewModelBase
         SellCommand = new RelayCommand(SellSelectedTower, () => SelectedTower != null && _engine.CanSellTower(SelectedTower.Model));
 
         RefreshOptions();
+        RefreshScores();
     }
 
     private void StartTimer()
@@ -136,6 +156,7 @@ public class GameViewModel : ViewModelBase
         _engine.TowerFired -= OnTowerFired;
         _engine = _createEngine();
         _engine.TowerFired += OnTowerFired;
+        _scoreSaved = false;
 
         Towers.Clear();
         Enemies.Clear();
@@ -231,6 +252,9 @@ public class GameViewModel : ViewModelBase
 
         _engine.Update(dt);
 
+        if (State == GameState.Won)
+            SaveScore();
+
         Sync(_engine.Enemies, Enemies, e => new EnemyViewModel(e), vm => vm.Model);
         foreach (var enemy in Enemies)
             enemy.Refresh();
@@ -248,6 +272,7 @@ public class GameViewModel : ViewModelBase
         OnPropertyChanged(nameof(Gold));
         OnPropertyChanged(nameof(BaseHealth));
         OnPropertyChanged(nameof(State));
+        OnPropertyChanged(nameof(Score));
 
         RefreshOptions();
 
@@ -343,5 +368,49 @@ public class GameViewModel : ViewModelBase
             SelectTower(null);
 
         RefreshView();
+    }
+
+    private void RefreshScores()
+    {
+        try
+        {
+            var scores = _scoreRepository.Load();
+
+            Scores.Clear();
+
+            foreach (var score in scores.Take(10))
+                Scores.Add(score);
+        }
+        catch (Exception ex) when (
+            ex is IOException or UnauthorizedAccessException
+            or JsonException)
+        {
+            Message = "Impossible de charger les scores.";
+        }
+    }
+
+    private void SaveScore()
+    {
+        if (_scoreSaved || State != GameState.Won)
+            return;
+
+        string name = string.IsNullOrWhiteSpace(PlayerName)
+            ? "Joueur"
+            : PlayerName.Trim();
+
+        try
+        {
+            _scoreRepository.Save(new ScoreEntry(
+                name, Score, DateTime.Now));
+
+            _scoreSaved = true;
+            RefreshScores();
+        }
+        catch (Exception ex) when (
+            ex is IOException or UnauthorizedAccessException
+            or JsonException)
+        {
+            Message = "Impossible de sauvegarder le score.";
+        }
     }
 }

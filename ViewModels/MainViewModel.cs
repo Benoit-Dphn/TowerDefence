@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using TowerDefence.Models;
+using TowerDefence.Models.Score;
 using TowerDefence.Models.Towers;
 
 namespace TowerDefence.ViewModels;
@@ -33,6 +34,15 @@ public class MainViewModel : ViewModelBase
                 pos => new SlowTower(pos)),
         };
 
-        Game = new GameViewModel(CreateEngine, towers);
+        var scorePath = Path.Combine(
+        Environment.GetFolderPath(
+            Environment.SpecialFolder.LocalApplicationData),
+        "TowerDefence",
+        "scores.json");
+
+        var repository = new JsonScoreRepository(scorePath);
+
+        Game = new GameViewModel(
+            CreateEngine, towers, repository);
     }
 }
