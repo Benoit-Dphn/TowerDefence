@@ -1,6 +1,7 @@
 using TowerDefence.Models;
 using TowerDefence.Models.Enemies;
 using TowerDefence.Models.Towers;
+using TowerDefence.Models.Towers.Targeting;
 
 namespace TD.Tests;
 
@@ -138,5 +139,70 @@ public class TowerTests
 
         Assert.Equal(0, dead.Health);
         Assert.Equal(190, alive.Health);
+    }
+
+    [Fact]
+    public void WeakestTargeting_selects_lowest_health()
+    {
+        var tower = NewTower();
+        tower.Targeting = new WeakestTargeting();
+
+        var near = EnemyAt(6.5, 5.5);
+        var weak = EnemyAt(7.5, 5.5);
+
+        weak.TakeDamage(100);
+
+        tower.Update(0.016, new[] { near, weak });
+
+        Assert.Equal(200, near.Health);
+        Assert.Equal(90, weak.Health);
+    }
+
+    [Fact]
+    public void WeakestTargeting_respects_range()
+    {
+        var tower = NewTower();
+        tower.Targeting = new WeakestTargeting();
+
+        var near = EnemyAt(6.5, 5.5);
+        var weak = EnemyAt(10.5, 5.5);
+
+        weak.TakeDamage(100);
+
+        tower.Update(0.016, new[] { near, weak });
+
+        Assert.Equal(190, near.Health);
+        Assert.Equal(100, weak.Health);
+    }
+
+    [Fact]
+    public void Tower_can_change_targeting_strategy()
+    {
+        var tower = NewTower();
+
+        var near = EnemyAt(6.5, 5.5);
+        var weak = EnemyAt(7.5, 5.5);
+
+        weak.TakeDamage(100);
+
+        tower.Update(0.016, new[] { near, weak });
+
+        Assert.Equal(190, near.Health);
+
+        tower.Targeting = new WeakestTargeting();
+
+        tower.Update(1.0, new[] { near, weak });
+
+        Assert.Equal(190, near.Health);
+        Assert.Equal(90, weak.Health);
+    }
+
+    [Fact]
+    public void WeakestTargeting_returns_null_without_enemies()
+    {
+        var strategy = new WeakestTargeting();
+
+        Assert.Null(strategy.SelectTarget(
+            NewTower(), Array.Empty<Enemy>()));
     }
 }

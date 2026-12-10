@@ -149,6 +149,8 @@
             <TextBlock Text="{Binding SelectedTower.Range, StringFormat='Range : {0:F2}'}"/>
             <Button Command="{Binding UpgradeCommand}" Content="{Binding SelectedTower.UpgradeCost, StringFormat='Ugrade ({0} or)'}"/>               
             <Button Command="{Binding SellCommand}" Content="{Binding SelectedTower.SellValue, StringFormat='Sell ({0} or)'}"/>
+            <TextBlock Text="Ciblage" FontWeight="Bold"/>
+            <ComboBox ItemsSource="{Binding SelectedTower.TargetingOptions}" SelectedIndex="{Binding SelectedTower.SelectedTargetingIndex, Mode=TwoWay}" HorizontalAlignment="Stretch"/>
           </StackPanel>
         </StackPanel>
       </Border>

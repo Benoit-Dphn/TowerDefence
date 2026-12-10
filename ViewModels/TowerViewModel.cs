@@ -1,4 +1,5 @@
 using TowerDefence.Models.Towers;
+using TowerDefence.Models.Towers.Targeting;
 
 namespace TowerDefence.ViewModels;
 
@@ -34,5 +35,35 @@ public class TowerViewModel : ViewModelBase
         OnPropertyChanged(nameof(RangeDiameter));
         OnPropertyChanged(nameof(RangeX));
         OnPropertyChanged(nameof(RangeY));
+    }
+
+    public string[] TargetingOptions { get; } =
+    {
+        "Le plus proche",
+        "Le plus faible"
+    };
+
+    public int SelectedTargetingIndex
+    {
+        get => Model.Targeting is WeakestTargeting ? 1 : 0;
+
+        set
+        {
+            switch (value)
+            {
+                case 0:
+                    Model.Targeting = new NearestTargeting();
+                    break;
+
+                case 1:
+                    Model.Targeting = new WeakestTargeting();
+                    break;
+
+                default:
+                    return;
+            }
+
+            OnPropertyChanged(nameof(SelectedTargetingIndex));
+        }
     }
 }
