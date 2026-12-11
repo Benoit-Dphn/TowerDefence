@@ -68,11 +68,5 @@ public class TowerViewModel : ViewModelBase
         }
     }
 
-    public IBrush Fill => Model switch
-    {
-        BasicTower => Brushes.SlateGray,
-        AreaTower => Brushes.DarkOrange,
-        SlowTower => Brushes.DeepSkyBlue,
-        _ => Brushes.Gray
-    };
+    public IBrush Fill => Brush.Parse(Model.Color);
 }

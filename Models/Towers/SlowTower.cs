@@ -6,6 +6,7 @@ namespace TowerDefence.Models.Towers;
 public class SlowTower : Tower
 {
     public const int Price = 60;
+    public override string Color => "DeepSkyBlue";
 
     public SlowTower(GridPosition position)
         : base(position, cost: Price)

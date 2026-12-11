@@ -6,6 +6,7 @@ namespace TowerDefence.Models.Towers;
 public class BasicTower : Tower
 {
     public const int Price = 50;
+    public override string Color => "SaltedGray";
     public BasicTower(GridPosition position)
         : base(position, cost: 50)
     {

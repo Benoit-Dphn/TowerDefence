@@ -29,6 +29,7 @@ public abstract class Tower
 
     public int TotalInvested { get; private set; }
     public int SellValue => TotalInvested / 2;
+    public virtual string Color => "Gray";
 
     public bool IsInRange(Enemy enemy)
     {
