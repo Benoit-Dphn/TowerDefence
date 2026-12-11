@@ -5,6 +5,7 @@ namespace TowerDefence.Models.Enemies;
 
 public class FlyingEnemy : Enemy
 {
+    public override string Color => "DarkGoldenrod";
     public FlyingEnemy(IEnumerable<Vector2> path)
         : base(DirectPath(path),
                maxHealth: 40,

@@ -84,4 +84,22 @@ public class LevelLoaderTests
         Assert.NotSame(first, second);
         Assert.NotSame(first.Map, second.Map);
     }
+
+    [Fact]
+    public void Loader_accepts_custom_enemy_registry()
+    {
+        var registry = EnemyRegistry.CreateDefault();
+
+        registry.Register("custom", p => new TankEnemy(p));
+
+        var json = ValidJson.Replace("fast", "custom");
+
+        var engine = LevelLoader.Parse(json, registry);
+
+        engine.Start();
+        engine.Update(0.016);
+
+        Assert.IsType<TankEnemy>(
+            Assert.Single(engine.Enemies));
+    }
 }

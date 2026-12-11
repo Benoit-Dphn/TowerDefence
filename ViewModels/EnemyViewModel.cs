@@ -19,11 +19,5 @@ public class EnemyViewModel : ViewModelBase
         OnPropertyChanged(nameof(ScreenY));
     }
 
-    public IBrush Fill => Model switch
-    {
-        FastEnemy => Brushes.HotPink,
-        TankEnemy => Brushes.DarkOrchid,
-        FlyingEnemy => Brushes.DarkGoldenrod,
-        _ => Brushes.Gray
-    };
+    public IBrush Fill => Brush.Parse(Model.Color);
 }

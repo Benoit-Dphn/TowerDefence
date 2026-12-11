@@ -9,13 +9,15 @@ namespace TowerDefence.Models;
 
 public static class LevelLoader
 {
-    public static GameEngine Load(string filePath)
+    public static GameEngine Load(string filePath, EnemyRegistry? registry = null)
     {
-        return Parse(File.ReadAllText(filePath));
+        return Parse(File.ReadAllText(filePath), registry);
     }
 
-    public static GameEngine Parse(string json)
+    public static GameEngine Parse(string json, EnemyRegistry? registry = null)
     {
+        registry ??= EnemyRegistry.CreateDefault();
+
         var options = new JsonSerializerOptions
         {
             PropertyNameCaseInsensitive = true
@@ -36,7 +38,7 @@ public static class LevelLoader
 
         var map = MapParser.Parse(data.Map);
 
-        var groups = data.Waves.Select(CreateGroup);
+        var groups = data.Waves.Select(waves => new SpawnGroup(waves.Count, waves.Interval, registry.GetFactory(waves.Type)));
         var spawner = new WaveSpawner(groups);
 
         return new GameEngine(
@@ -44,26 +46,5 @@ public static class LevelLoader
             startingGold: data.StartingGold,
             baseHealth: data.BaseHealth,
             spawner: spawner);
-    }
-
-    private static SpawnGroup CreateGroup(WaveData wave)
-    {
-        return wave.Type switch
-        {
-            "fast" => new SpawnGroup(
-                wave.Count, wave.Interval,
-                p => new FastEnemy(p)),
-
-            "tank" => new SpawnGroup(
-                wave.Count, wave.Interval,
-                p => new TankEnemy(p)),
-
-            "flying" => new SpawnGroup(
-                wave.Count, wave.Interval,
-                p => new FlyingEnemy(p)),
-
-            _ => throw new FormatException(
-                $"Ennemi inconnu : {wave.Type}")
-        };
     }
 }

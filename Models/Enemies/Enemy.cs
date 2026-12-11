@@ -16,9 +16,9 @@ public abstract class Enemy : IDamageable
     public int Reward { get; }
     public int BaseDamage { get; }
     public double SpeedMultiplier { get; set; } = 1.0;
-
     public bool IsAlive => Health > 0;
     public bool HasReachedBase { get; private set; }
+    public virtual string Color => "Gray";
 
     protected Enemy(IEnumerable<Vector2> path, double maxHealth,
                     double speed, int reward, int baseDamage)

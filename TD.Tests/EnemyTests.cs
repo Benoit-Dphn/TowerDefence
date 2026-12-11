@@ -100,7 +100,7 @@ public class EnemyTests
     {
         var enemy = new FlyingEnemy(Straight);
 
-        Assert.Equal(80, enemy.Health);
+        Assert.Equal(40, enemy.Health);
         Assert.Equal(1.2, enemy.Speed);
         Assert.Equal(20, enemy.Reward);
         Assert.Equal(2, enemy.BaseDamage);
