@@ -7,6 +7,7 @@ public class AreaTower : Tower
 {
     public const int Price = 75;
     public const double BlastRadius = 1.2;
+    public override double AttackRadius => BlastRadius;
     public override string Color => "DarkOrange";
 
     public AreaTower(GridPosition position)

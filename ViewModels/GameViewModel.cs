@@ -349,7 +349,7 @@ public class GameViewModel : ViewModelBase
     {
         double tileSize = DisplayConstants.TileSize;
 
-        double radius = tower is AreaTower ? AreaTower.BlastRadius * tileSize : 0;
+        double radius = tower.AttackRadius * tileSize;
 
         Shots.Add(new ShotViewModel(
             tower.Center.X * tileSize,
