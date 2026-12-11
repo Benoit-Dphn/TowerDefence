@@ -23,9 +23,9 @@ public static class PathBuilder
                 .ToList();
 
             if (next.Count == 0)
-                throw new InvalidOperationException($"Le chemin s'arrête en ({current.X}, {current.Y}) sans atteindre la base.");
+                throw new InvalidOperationException($"The path stops in ({current.X}, {current.Y}) without reaching the base.");
             if (next.Count > 1)
-                throw new InvalidOperationException($"Embranchement en ({current.X}, {current.Y}) : un seul chemin est géré.");
+                throw new InvalidOperationException($"Branching in ({current.X}, {current.Y}) : only one path is managed.");
 
             current = next[0];
             visited.Add(current);
@@ -44,11 +44,11 @@ public static class PathBuilder
                 if (map[x, y].Type == type)
                 {
                     if (found != null)
-                        throw new InvalidOperationException($"Plusieurs cases {type} dans la carte.");
+                        throw new InvalidOperationException($"Several tiles {type} in the map.");
                     found = new GridPosition(x, y);
                 }
 
-        return found ?? throw new InvalidOperationException($"Aucune case {type} dans la carte.");
+        return found ?? throw new InvalidOperationException($"No tile {type} in the map.");
     }
 
     private static IEnumerable<GridPosition> Neighbors(GridPosition p)

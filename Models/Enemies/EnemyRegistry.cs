@@ -17,7 +17,7 @@ public class EnemyRegistry
         if (!_factories.TryGetValue(type, out var factory))
         {
             throw new FormatException(
-                $"Ennemi inconnu : {type}");
+                $"Unknown enemy : {type}");
         }
 
         return factory;

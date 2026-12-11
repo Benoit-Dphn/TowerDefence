@@ -7,10 +7,8 @@ namespace TD.Tests;
 
 public class TowerTests
 {
-    // La tour est en case (5, 5), donc son centre est (5.5, 5.5). Portée : 2.5.
     private static BasicTower NewTower() => new(new GridPosition(5, 5));
 
-    // Un ennemi immobile à une position donnée (on n'appelle pas enemy.Update).
     private static TankEnemy EnemyAt(double x, double y)
         => new(new[] { new Vector2(x, y), new Vector2(20.5, y) });
 
@@ -18,18 +16,18 @@ public class TowerTests
     public void Tower_damages_enemy_in_range()
     {
         var tower = NewTower();
-        var enemy = EnemyAt(6.5, 5.5);   // distance 1.0
+        var enemy = EnemyAt(6.5, 5.5);
 
         tower.Update(0.016, new[] { enemy });
 
-        Assert.Equal(190, enemy.Health);   // 200 - 10
+        Assert.Equal(190, enemy.Health);
     }
 
     [Fact]
     public void Tower_ignores_enemy_out_of_range()
     {
         var tower = NewTower();
-        var enemy = EnemyAt(0.5, 0.5);   // très loin
+        var enemy = EnemyAt(0.5, 0.5);
 
         tower.Update(0.016, new[] { enemy });
 
@@ -39,14 +37,14 @@ public class TowerTests
     [Fact]
     public void Cooldown_prevents_firing_every_frame()
     {
-        var tower = NewTower();          // cadence 1.5 tirs/s : 0,67 s entre deux tirs
+        var tower = NewTower();
         var enemy = EnemyAt(6.5, 5.5);
 
-        tower.Update(0.016, new[] { enemy });   // tire
-        tower.Update(0.016, new[] { enemy });   // recharge : pas de tir
+        tower.Update(0.016, new[] { enemy });
+        tower.Update(0.016, new[] { enemy });
         Assert.Equal(190, enemy.Health);
 
-        tower.Update(1.0, new[] { enemy });     // recharge finie : tire
+        tower.Update(1.0, new[] { enemy });
         Assert.Equal(180, enemy.Health);
     }
 
@@ -54,10 +52,10 @@ public class TowerTests
     public void Tower_targets_the_nearest_enemy_by_default()
     {
         var tower = NewTower();
-        var near = EnemyAt(6.5, 5.5);    // distance 1.0
-        var far = EnemyAt(7.5, 5.5);     // distance 2.0, encore dans la portée
+        var near = EnemyAt(6.5, 5.5);
+        var far = EnemyAt(7.5, 5.5);
 
-        tower.Update(0.016, new[] { far, near });   // `far` en premier, exprès
+        tower.Update(0.016, new[] { far, near });
 
         Assert.Equal(190, near.Health);
         Assert.Equal(200, far.Health);
@@ -202,8 +200,7 @@ public class TowerTests
     {
         var strategy = new WeakestTargeting();
 
-        Assert.Null(strategy.SelectTarget(
-            NewTower(), Array.Empty<Enemy>()));
+        Assert.Null(strategy.SelectTarget(NewTower(), Array.Empty<Enemy>()));
     }
 
     [Fact]

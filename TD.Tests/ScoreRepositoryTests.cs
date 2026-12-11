@@ -20,8 +20,7 @@ public class ScoreRepositoryTests : IDisposable
     public void Score_is_persisted()
     {
         var repository = new JsonScoreRepository(_path);
-        var entry = new ScoreEntry(
-            "Joueur", 1500, DateTime.Now);
+        var entry = new ScoreEntry("Player", 1500, DateTime.Now);
 
         repository.Save(entry);
 

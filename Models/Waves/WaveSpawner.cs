@@ -19,9 +19,9 @@ public class WaveSpawner
         foreach (var g in list)
         {
             if (g.Count <= 0)
-                throw new ArgumentException("Un groupe doit avoir au moins 1 ennemi.", nameof(groups));
+                throw new ArgumentException("A group needs at least 1 enemy.", nameof(groups));
             if (g.Interval < 0)
-                throw new ArgumentException("L'intervalle ne peut pas être négatif.", nameof(groups));
+                throw new ArgumentException("The interval cannot be negative.", nameof(groups));
         }
 
         _groups = new Queue<SpawnGroup>(list);

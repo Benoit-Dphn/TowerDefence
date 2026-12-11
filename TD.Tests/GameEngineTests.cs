@@ -7,7 +7,6 @@ namespace TD.Tests;
 
 public class GameEngineTests
 {
-    // Carte minimale : spawn, chemin, base, plus une rangée constructible.
     private static GameEngine NewEngine(int gold = 100, int baseHealth = 20)
         => new(MapParser.Parse(new[] { "S#B", "..." }), gold, baseHealth);
 
@@ -19,7 +18,7 @@ public class GameEngineTests
         bool built = engine.BuildTower(new BasicTower(new GridPosition(1, 1)));
 
         Assert.True(built);
-        Assert.Equal(50, engine.Gold);                 // BasicTower coûte 50
+        Assert.Equal(50, engine.Gold);
         Assert.Single(engine.Towers);
         Assert.NotNull(engine.Map[1, 1].Tower);
     }
@@ -30,7 +29,7 @@ public class GameEngineTests
         var engine = NewEngine();
 
         Assert.False(engine.BuildTower(new BasicTower(new GridPosition(1, 0))));
-        Assert.Equal(100, engine.Gold);                // rien n'a été dépensé
+        Assert.Equal(100, engine.Gold);
     }
 
     [Fact]
@@ -49,7 +48,7 @@ public class GameEngineTests
         engine.BuildTower(new BasicTower(new GridPosition(1, 1)));
 
         Assert.False(engine.BuildTower(new BasicTower(new GridPosition(1, 1))));
-        Assert.Equal(150, engine.Gold);                // une seule tour payée
+        Assert.Equal(150, engine.Gold);
     }
 
     [Fact]
@@ -57,9 +56,9 @@ public class GameEngineTests
     {
         var engine = NewEngine(baseHealth: 20);
         engine.Start();
-        engine.Spawn(new FastEnemy(engine.Path));      // dégâts : 1
+        engine.Spawn(new FastEnemy(engine.Path));
 
-        engine.Update(10);                             // largement assez pour arriver
+        engine.Update(10);
 
         Assert.Equal(19, engine.BaseHealth);
         Assert.Empty(engine.Enemies);
@@ -70,7 +69,7 @@ public class GameEngineTests
     {
         var engine = NewEngine(gold: 0);
         engine.Start();
-        var enemy = new FastEnemy(engine.Path);        // récompense : 10
+        var enemy = new FastEnemy(engine.Path);
         engine.Spawn(enemy);
         enemy.TakeDamage(999);
 
@@ -101,7 +100,7 @@ public class GameEngineTests
         var engine = new GameEngine(map, spawner: spawner);
 
         engine.Start();
-        engine.Update(10);   // l'ennemi apparaît, arrive à la base (19 PV restants)
+        engine.Update(10);
 
         Assert.Equal(GameState.Won, engine.State);
     }
@@ -114,7 +113,7 @@ public class GameEngineTests
         var engine = new GameEngine(map, spawner: spawner);
 
         engine.Start();
-        engine.Update(0.016);   // spawn, mais l'ennemi est encore en route
+        engine.Update(0.016);
 
         Assert.Equal(GameState.Playing, engine.State);
         Assert.Single(engine.Enemies);
@@ -128,7 +127,7 @@ public class GameEngineTests
         var engine = new GameEngine(map, baseHealth: 1, spawner: spawner);
 
         engine.Start();
-        engine.Update(10);   // dernier ennemi, mais il tue la base
+        engine.Update(10);
 
         Assert.Equal(GameState.Lost, engine.State);
     }
@@ -139,7 +138,7 @@ public class GameEngineTests
         var engine = NewEngine(gold: 100);
         engine.Start();
         engine.BuildTower(new BasicTower(new GridPosition(1, 1)));
-        engine.Spawn(new TankEnemy(engine.Path));   // 200 PV : survit au tir
+        engine.Spawn(new TankEnemy(engine.Path));
         int shots = 0;
         engine.TowerFired += (_, _) => shots++;
 

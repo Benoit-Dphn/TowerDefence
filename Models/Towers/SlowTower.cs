@@ -9,8 +9,7 @@ public class SlowTower : Tower
     public const int Price = 60;
     public override string Color => "DeepSkyBlue";
 
-    public SlowTower(GridPosition position)
-        : base(position, cost: Price)
+    public SlowTower(GridPosition position) : base(position, cost: Price)
     {
         Range = 2.5;
         Damage = 2;

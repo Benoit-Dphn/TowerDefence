@@ -8,7 +8,7 @@ public class TowerOptionViewModelTests
     [Fact]
     public void Option_is_disabled_when_gold_is_below_cost()
     {
-        var definition = new TowerDefinition("Basique", 50, p => new BasicTower(p));
+        var definition = new TowerDefinition("Basic", 50, p => new BasicTower(p));
         TowerOptionViewModel? picked = null;
         var option = new TowerOptionViewModel(definition, o => picked = o);
 
@@ -28,7 +28,7 @@ public class TowerOptionViewModelTests
     [Fact]
     public void Option_exposes_the_range_of_its_tower()
     {
-        var definition = new TowerDefinition("Basique", 50, p => new BasicTower(p));
+        var definition = new TowerDefinition("Basic", 50, p => new BasicTower(p));
 
         var option = new TowerOptionViewModel(definition, _ => { });
 

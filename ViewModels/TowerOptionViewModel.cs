@@ -10,7 +10,6 @@ public class TowerOptionViewModel : ViewModelBase
 {
     private bool _isAffordable;
     private bool _isSelected;
-
     public TowerDefinition Definition { get; }
     public string Name => Definition.Name;
     public int Cost => Definition.Cost;
@@ -43,7 +42,7 @@ public class TowerOptionViewModel : ViewModelBase
     public TowerOptionViewModel(TowerDefinition definition, Action<TowerOptionViewModel> onSelect)
     {
         Definition = definition;
-        Range = definition.Create(new GridPosition(0, 0)).Range;   // tour jetable, juste pour lire la portée
+        Range = definition.Create(new GridPosition(0, 0)).Range;
         SelectCommand = new RelayCommand(() => onSelect(this), () => IsAffordable);
     }
 
@@ -51,6 +50,6 @@ public class TowerOptionViewModel : ViewModelBase
     {
         IsAffordable = gold >= Cost;
         IsSelected = isSelected;
-        SelectCommand.NotifyCanExecuteChanged();   // le bouton se (dés)active
+        SelectCommand.NotifyCanExecuteChanged();
     }
 }

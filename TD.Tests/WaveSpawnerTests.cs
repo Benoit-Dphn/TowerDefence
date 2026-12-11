@@ -22,10 +22,10 @@ public class WaveSpawnerTests
     public void Next_enemy_waits_for_the_interval()
     {
         var spawner = new WaveSpawner(new[] { new SpawnGroup(2, 1.0, p => new FastEnemy(p)) });
-        spawner.Update(0, Path);                       // 1er ennemi
+        spawner.Update(0, Path);
 
-        Assert.Empty(spawner.Update(0.5, Path));       // trop tôt
-        Assert.Single(spawner.Update(0.5, Path));      // 1,0 s écoulée
+        Assert.Empty(spawner.Update(0.5, Path));
+        Assert.Single(spawner.Update(0.5, Path));
     }
 
     [Fact]
@@ -58,8 +58,7 @@ public class WaveSpawnerTests
     [Fact]
     public void Group_with_no_enemy_is_rejected()
     {
-        Assert.Throws<ArgumentException>(() =>
-            new WaveSpawner(new[] { new SpawnGroup(0, 1.0, p => new FastEnemy(p)) }));
+        Assert.Throws<ArgumentException>(() => new WaveSpawner(new[] { new SpawnGroup(0, 1.0, p => new FastEnemy(p)) }));
     }
 
     [Fact]
@@ -76,14 +75,11 @@ public class WaveSpawnerTests
 
         Assert.Equal(9, enemies.Count);
 
-        Assert.All(enemies.Take(2),
-            e => Assert.IsType<FastEnemy>(e));
+        Assert.All(enemies.Take(2), e => Assert.IsType<FastEnemy>(e));
 
-        Assert.All(enemies.Skip(2).Take(3),
-            e => Assert.IsType<TankEnemy>(e));
+        Assert.All(enemies.Skip(2).Take(3), e => Assert.IsType<TankEnemy>(e));
 
-        Assert.All(enemies.Skip(5),
-            e => Assert.IsType<FlyingEnemy>(e));
+        Assert.All(enemies.Skip(5), e => Assert.IsType<FlyingEnemy>(e));
 
         Assert.True(spawner.IsFinished);
     }

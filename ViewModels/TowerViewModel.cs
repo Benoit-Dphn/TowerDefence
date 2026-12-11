@@ -11,7 +11,6 @@ public class TowerViewModel : ViewModelBase
 
     public TowerViewModel(Tower model) => Model = model;
 
-    // Center est en cases : x TileSize pour les pixels, - Size/2 pour centrer la forme
     public double ScreenX => Model.Center.X * DisplayConstants.TileSize - Size / 2;
     public double ScreenY => Model.Center.Y * DisplayConstants.TileSize - Size / 2;
 
@@ -40,8 +39,8 @@ public class TowerViewModel : ViewModelBase
 
     public string[] TargetingOptions { get; } =
     {
-        "Le plus proche",
-        "Le plus faible"
+        "Nearest",
+        "Weakest"
     };
 
     public int SelectedTargetingIndex

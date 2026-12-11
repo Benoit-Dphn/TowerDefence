@@ -20,12 +20,11 @@ public abstract class Enemy : IDamageable
     public bool HasReachedBase { get; private set; }
     public virtual string Color => "Gray";
 
-    protected Enemy(IEnumerable<Vector2> path, double maxHealth,
-                    double speed, int reward, int baseDamage)
+    protected Enemy(IEnumerable<Vector2> path, double maxHealth, double speed, int reward, int baseDamage)
     {
         _path = path.ToList();
         if (_path.Count < 2)
-            throw new ArgumentException("Le chemin doit avoir au moins 2 points.", nameof(path));
+            throw new ArgumentException("Path needs at least 2 points.", nameof(path));
 
         Position = _path[0];
         Health = MaxHealth = maxHealth;
@@ -40,8 +39,7 @@ public abstract class Enemy : IDamageable
 
     public void ApplyEffect(IStatusEffect effect)
     {
-        var existing = _effects.FirstOrDefault(
-            e => e.GetType() == effect.GetType());
+        var existing = _effects.FirstOrDefault(e => e.GetType() == effect.GetType());
 
         if (existing != null)
         {

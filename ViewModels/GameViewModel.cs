@@ -75,24 +75,17 @@ public class GameViewModel : ViewModelBase
 
     public double BoardWidth => _engine.Map.Width * DisplayConstants.TileSize;
     public double BoardHeight => _engine.Map.Height * DisplayConstants.TileSize;
-
     private readonly IScoreRepository _scoreRepository;
     private bool _scoreSaved;
-
     public ObservableCollection<ScoreEntry> Scores { get; } = new();
-
     public int Score => _engine.Score;
-
     public int[] SpeedOptions { get; } = { 1, 2, 3 };
-
     private string _playerName = "Player";
-
     public string PlayerName
     {
         get => _playerName;
         set => SetProperty(ref _playerName, value);
     }
-
     public int GameSpeed
     {
         get => _engine.GameSpeed;
@@ -105,7 +98,6 @@ public class GameViewModel : ViewModelBase
             OnPropertyChanged(nameof(GameSpeed));
         }
     }
-
     public GameViewModel(Func<GameEngine> createEngine, IEnumerable<TowerDefinition> towerDefinitions, IScoreRepository scoreRepository)
     {
         _createEngine = createEngine;
@@ -155,7 +147,6 @@ public class GameViewModel : ViewModelBase
         Stop();
         RefreshView();
     }
-
     public void Resume()
     {
         _engine.Resume();
@@ -179,8 +170,7 @@ public class GameViewModel : ViewModelBase
 
         for (int y = 0; y < _engine.Map.Height; y++)
             for (int x = 0; x < _engine.Map.Width; x++)
-                Tiles.Add(new TileViewModel(
-                    _engine.Map[x, y], x, y));
+                Tiles.Add(new TileViewModel(_engine.Map[x, y], x, y));
 
         _selectedOption = null;
         _hoverCell = null;
@@ -194,7 +184,6 @@ public class GameViewModel : ViewModelBase
     }
     public void Stop() => _timer.Stop();
 
-    // Appelé par la View, en pixels relatifs à la carte.
     public void OnBoardClicked(double pixelX, double pixelY)
     {
         int x = (int)Math.Floor(pixelX / DisplayConstants.TileSize);
@@ -208,8 +197,7 @@ public class GameViewModel : ViewModelBase
         {
             CancelSelection();
 
-            SelectTower(Towers.FirstOrDefault(
-                vm => ReferenceEquals(vm.Model, existingTower)));
+            SelectTower(Towers.FirstOrDefault(vm => ReferenceEquals(vm.Model, existingTower)));
 
             return;
         }
@@ -218,12 +206,9 @@ public class GameViewModel : ViewModelBase
 
         if (_selectedOption == null) return;
 
-        var tower = _selectedOption.Definition.Create(
-            new GridPosition(x, y));
+        var tower = _selectedOption.Definition.Create(new GridPosition(x, y));
 
-        Message = _engine.BuildTower(tower)
-            ? ""
-            : "Impossible de construire ici.";
+        Message = _engine.BuildTower(tower) ? "" : "Cannot build here.";
 
         RefreshView();
     }
@@ -240,7 +225,7 @@ public class GameViewModel : ViewModelBase
     {
         SelectTower(null);
         _selectedOption = ReferenceEquals(_selectedOption, option) ? null : option;
-        Message = _selectedOption == null ? "" : $"Cliquez sur une case verte : {_selectedOption.Name}";
+        Message = _selectedOption == null ? "" : $"Click on a green tile : {_selectedOption.Name}";
         RefreshOptions();
     }
 
@@ -405,7 +390,7 @@ public class GameViewModel : ViewModelBase
             ex is IOException or UnauthorizedAccessException
             or JsonException)
         {
-            Message = "Impossible de charger les scores.";
+            Message = "Cannot load scores.";
         }
     }
 
@@ -414,23 +399,17 @@ public class GameViewModel : ViewModelBase
         if (_scoreSaved || State != GameState.Won)
             return;
 
-        string name = string.IsNullOrWhiteSpace(PlayerName)
-            ? "Joueur"
-            : PlayerName.Trim();
+        string name = string.IsNullOrWhiteSpace(PlayerName) ? "Player" : PlayerName.Trim();
 
         try
         {
-            _scoreRepository.Save(new ScoreEntry(
-                name, Score, DateTime.Now));
-
+            _scoreRepository.Save(new ScoreEntry(name, Score, DateTime.Now));
             _scoreSaved = true;
             RefreshScores();
         }
-        catch (Exception ex) when (
-            ex is IOException or UnauthorizedAccessException
-            or JsonException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
         {
-            Message = "Impossible de sauvegarder le score.";
+            Message = "Cannot save score.";
         }
     }
 }

@@ -31,7 +31,7 @@ public class Map
     public void SetTile(int x, int y, Tile tile)
     {
         if (!IsInside(x, y))
-            throw new ArgumentOutOfRangeException(nameof(x), $"Case ({x}, {y}) hors de la carte.");
+            throw new ArgumentOutOfRangeException(nameof(x), $"Tile ({x}, {y}) outside the tile.");
 
         _tiles[x, y] = tile;
     }

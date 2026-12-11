@@ -23,11 +23,8 @@ public class MainViewModel : ViewModelBase
     public MainViewModel()
     {
         var towers = TowerRegistry.CreateDefault().Definitions;
-
         var scorePath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TowerDefence", "scores.json");
-
         var repository = new JsonScoreRepository(scorePath);
-
         Game = new GameViewModel(CreateEngine, towers, repository);
     }
 }

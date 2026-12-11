@@ -10,16 +10,14 @@ public class AreaTower : Tower
     public override double AttackRadius => BlastRadius;
     public override string Color => "DarkOrange";
 
-    public AreaTower(GridPosition position)
-        : base(position, cost: Price)
+    public AreaTower(GridPosition position) : base(position, cost: Price)
     {
         Range = 3;
         Damage = 15;
         FireRate = 0.8;
     }
 
-    protected override void Attack(
-        Enemy target, IEnumerable<Enemy> allEnemies)
+    protected override void Attack(Enemy target, IEnumerable<Enemy> allEnemies)
     {
         foreach (var enemy in allEnemies)
         {

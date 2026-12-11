@@ -8,7 +8,7 @@ public static class MapParser
     public static Map Parse(IReadOnlyList<string> lines)
     {
         if (lines.Count == 0)
-            throw new ArgumentException("La carte est vide.", nameof(lines));
+            throw new ArgumentException("The map is empty.", nameof(lines));
 
         int height = lines.Count;
         int width = lines[0].Length;
@@ -18,7 +18,7 @@ public static class MapParser
         for (int y = 0; y < height; y++)
         {
             if (lines[y].Length != width)
-                throw new FormatException($"Ligne {y + 1} : {lines[y].Length} caractères, {width} attendus.");
+                throw new FormatException($"Line {y + 1} : {lines[y].Length} characters, {width} expected.");
 
             for (int x = 0; x < width; x++)
             {
@@ -28,7 +28,7 @@ public static class MapParser
                     'B' => TileType.Base,
                     '#' => TileType.Path,
                     '.' => TileType.Buildable,
-                    var c => throw new FormatException($"Caractère inconnu '{c}' en ({x}, {y}).")
+                    var c => throw new FormatException($"Unknown character '{c}' en ({x}, {y}).")
                 };
 
                 map.SetTile(x, y, new Tile(type));

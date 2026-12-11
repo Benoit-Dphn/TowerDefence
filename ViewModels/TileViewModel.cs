@@ -20,7 +20,7 @@ public class TileViewModel : ViewModelBase
             TileType.Path => Brushes.Tan,
             TileType.Spawn => Brushes.Orange,
             TileType.Base => Brushes.Purple,
-            _ => Brushes.ForestGreen   // Buildable
+            _ => Brushes.ForestGreen
         };
     }
 }

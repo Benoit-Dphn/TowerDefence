@@ -19,7 +19,7 @@ public partial class GameView : UserControl
 
         if (point.Properties.IsRightButtonPressed)
         {
-            vm.CancelSelection();   // clic droit : annuler
+            vm.CancelSelection();
             return;
         }
 

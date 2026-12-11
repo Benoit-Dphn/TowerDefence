@@ -19,14 +19,11 @@ public class TowerRegistryTests
         var registry = TowerRegistry.CreateDefault();
         var position = new GridPosition(1, 1);
 
-        Assert.IsType<BasicTower>(
-            registry.Definitions[0].Create(position));
+        Assert.IsType<BasicTower>(registry.Definitions[0].Create(position));
 
-        Assert.IsType<AreaTower>(
-            registry.Definitions[1].Create(position));
+        Assert.IsType<AreaTower>(registry.Definitions[1].Create(position));
 
-        Assert.IsType<SlowTower>(
-            registry.Definitions[2].Create(position));
+        Assert.IsType<SlowTower>(registry.Definitions[2].Create(position));
     }
 
     [Fact]
@@ -35,13 +32,11 @@ public class TowerRegistryTests
         var registry = TowerRegistry.CreateDefault();
 
         registry.Register(
-            new TowerDefinition("Custom", BasicTower.Price,
-                pos => new BasicTower(pos)));
+            new TowerDefinition("Custom", BasicTower.Price, pos => new BasicTower(pos)));
 
         Assert.Equal(4, registry.Definitions.Count);
 
-        Assert.Equal("Custom",
-            registry.Definitions.Last().Name);
+        Assert.Equal("Custom", registry.Definitions.Last().Name);
     }
 
     [Fact]

@@ -18,11 +18,11 @@ public class TowerRegistry
     {
         var registry = new TowerRegistry();
 
-        registry.Register(new TowerDefinition("Basique", BasicTower.Price, pos => new BasicTower(pos)));
+        registry.Register(new TowerDefinition("Basic", BasicTower.Price, pos => new BasicTower(pos)));
 
-        registry.Register(new TowerDefinition("Zone", AreaTower.Price, pos => new AreaTower(pos)));
+        registry.Register(new TowerDefinition("Area", AreaTower.Price, pos => new AreaTower(pos)));
 
-        registry.Register(new TowerDefinition("Gel", SlowTower.Price, pos => new SlowTower(pos)));
+        registry.Register(new TowerDefinition("Freeze", SlowTower.Price, pos => new SlowTower(pos)));
 
         return registry;
     }

@@ -71,7 +71,6 @@ public class GameEngine
     {
         var p = tower.Position;
 
-        if (State != GameState.Playing && State != GameState.Ready) return false;
         if (!Map.IsInside(p.X, p.Y)) return false;
         if (!Map[p.X, p.Y].CanBuild) return false;
         if (Gold < tower.Cost) return false;

@@ -25,16 +25,16 @@ public static class LevelLoader
 
         var data = JsonSerializer.Deserialize<LevelData>(
             json, options)
-            ?? throw new FormatException("Niveau invalide.");
+            ?? throw new FormatException("Invalid level");
 
         if (data.StartingGold < 0 || data.BaseHealth <= 0)
-            throw new FormatException("Statistiques invalides.");
+            throw new FormatException("Invalid stats.");
 
         if (data.Map == null || data.Map.Length == 0)
-            throw new FormatException("Carte manquante.");
+            throw new FormatException("Missing map.");
 
         if (data.Waves == null || data.Waves.Length == 0)
-            throw new FormatException("Vagues manquantes.");
+            throw new FormatException("Missing waves.");
 
         var map = MapParser.Parse(data.Map);
 

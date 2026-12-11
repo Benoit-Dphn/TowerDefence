@@ -6,13 +6,12 @@ namespace TD.Tests;
 
 public class EnemyTests
 {
-    private static readonly Vector2[] Straight =
-        { new(0.5, 0.5), new(10.5, 0.5) };
+    private static readonly Vector2[] Straight = { new(0.5, 0.5), new(10.5, 0.5) };
 
     [Fact]
     public void Enemy_moves_proportionally_to_time()
     {
-        var enemy = new FastEnemy(Straight);   // vitesse 2.0
+        var enemy = new FastEnemy(Straight);
 
         enemy.Update(1.0);
 
@@ -36,7 +35,7 @@ public class EnemyTests
         var path = PathBuilder.Build(MapParser.Parse(Levels.Level1));
         var enemy = new FastEnemy(path);
 
-        enemy.Update(100);   // beaucoup plus que nécessaire
+        enemy.Update(100);
 
         Assert.True(enemy.HasReachedBase);
         Assert.Equal(path[^1], enemy.Position);
@@ -45,7 +44,7 @@ public class EnemyTests
     [Fact]
     public void TakeDamage_kills_at_zero_health()
     {
-        var enemy = new TankEnemy(Straight);   // 200 PV
+        var enemy = new TankEnemy(Straight);
 
         enemy.TakeDamage(199);
         Assert.True(enemy.IsAlive);
