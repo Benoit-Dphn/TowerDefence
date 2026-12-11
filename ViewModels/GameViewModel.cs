@@ -347,11 +347,16 @@ public class GameViewModel : ViewModelBase
 
     private void OnTowerFired(Tower tower, Vector2 target)
     {
-        double size = DisplayConstants.TileSize;
+        double tileSize = DisplayConstants.TileSize;
+
+        double radius = tower is AreaTower ? AreaTower.BlastRadius * tileSize : 0;
 
         Shots.Add(new ShotViewModel(
-            tower.Center.X * size, tower.Center.Y * size,   // cases → pixels
-            target.X * size, target.Y * size));
+            tower.Center.X * tileSize,
+            tower.Center.Y * tileSize,
+            target.X * tileSize,
+            target.Y * tileSize,
+            radius));
     }
 
     private void SelectTower(TowerViewModel? tower)

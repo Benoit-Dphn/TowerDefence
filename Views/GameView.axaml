@@ -6,8 +6,8 @@
 
   <StackPanel Spacing="8" Margin="8">
     <StackPanel Orientation="Horizontal" Spacing="24">
-      <TextBlock Text="{Binding Gold, StringFormat='Or : {0}'}"/>
-      <TextBlock Text="{Binding BaseHealth, StringFormat='PV base : {0}'}"/>
+      <TextBlock Text="{Binding Gold, StringFormat='Gold : {0}'}"/>
+      <TextBlock Text="{Binding BaseHealth, StringFormat='HP base : {0}'}"/>
       <TextBlock Text="{Binding Message}" Foreground="OrangeRed"/>
       <TextBlock Text="{Binding State}" FontWeight="Bold"/>
       <Button Content="Start" Command="{Binding StartCommand}"/>
@@ -19,66 +19,85 @@
     </StackPanel>
 
     <StackPanel Orientation="Horizontal" Spacing="12">
+      <Grid ColumnDefinitions="*,220,200">
+        <Border Grid.Column="0">
+          <Panel Width="{Binding BoardWidth}" Height="{Binding BoardHeight}"
+                HorizontalAlignment="Left" VerticalAlignment="Top"
+                Background="Transparent"
+                PointerPressed="OnBoardPressed"
+                PointerMoved="OnBoardMoved"
+                PointerExited="OnBoardExited">
 
-      <Panel Width="{Binding BoardWidth}" Height="{Binding BoardHeight}"
-             HorizontalAlignment="Left" VerticalAlignment="Top"
-             Background="Transparent"
-             PointerPressed="OnBoardPressed"
-             PointerMoved="OnBoardMoved"
-             PointerExited="OnBoardExited">
+            <ItemsControl ItemsSource="{Binding Tiles}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><Canvas/></ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.Styles>
+                <Style Selector="ContentPresenter" x:DataType="vm:TileViewModel">
+                  <Setter Property="Canvas.Left" Value="{Binding ScreenX}"/>
+                  <Setter Property="Canvas.Top" Value="{Binding ScreenY}"/>
+                </Style>
+              </ItemsControl.Styles>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:TileViewModel">
+                  <Rectangle Width="{Binding Size}" Height="{Binding Size}"
+                            Fill="{Binding Fill}" Stroke="#33000000"/>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </Panel>
+        </Border>
+        <Border Grid.Column="1">
+          <ItemsControl ItemsSource="{Binding Towers}" IsHitTestVisible="False">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate><Canvas/></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.Styles>
+              <Style Selector="ContentPresenter" x:DataType="vm:TowerViewModel">
+                <Setter Property="Canvas.Left" Value="{Binding RangeX}"/>
+                <Setter Property="Canvas.Top" Value="{Binding RangeY}"/>
+              </Style>
+            </ItemsControl.Styles>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                  <Canvas IsHitTestVisible="False">
+                      <Line StartPoint="{Binding Start}"
+                            EndPoint="{Binding End}"
+                            Stroke="Yellow"
+                            StrokeThickness="2"
+                            Opacity="{Binding Opacity}"
+                            IsVisible="{Binding IsLine}"/>
+                      <Ellipse Canvas.Left="{Binding AreaX}"
+                              Canvas.Top="{Binding AreaY}"
+                              Width="{Binding Diameter}"
+                              Height="{Binding Diameter}"
+                              Fill="#66FF6600"
+                              Stroke="OrangeRed"
+                              StrokeThickness="2"
+                              Opacity="{Binding Opacity}"
+                              IsVisible="{Binding IsArea}"/>
+                  </Canvas>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
 
-        <ItemsControl ItemsSource="{Binding Tiles}">
-          <ItemsControl.ItemsPanel>
-            <ItemsPanelTemplate><Canvas/></ItemsPanelTemplate>
-          </ItemsControl.ItemsPanel>
-          <ItemsControl.Styles>
-            <Style Selector="ContentPresenter" x:DataType="vm:TileViewModel">
-              <Setter Property="Canvas.Left" Value="{Binding ScreenX}"/>
-              <Setter Property="Canvas.Top" Value="{Binding ScreenY}"/>
-            </Style>
-          </ItemsControl.Styles>
-          <ItemsControl.ItemTemplate>
-            <DataTemplate x:DataType="vm:TileViewModel">
-              <Rectangle Width="{Binding Size}" Height="{Binding Size}"
-                         Fill="{Binding Fill}" Stroke="#33000000"/>
-            </DataTemplate>
-          </ItemsControl.ItemTemplate>
-        </ItemsControl>
-
-        <ItemsControl ItemsSource="{Binding Towers}" IsHitTestVisible="False">
-          <ItemsControl.ItemsPanel>
-            <ItemsPanelTemplate><Canvas/></ItemsPanelTemplate>
-          </ItemsControl.ItemsPanel>
-          <ItemsControl.Styles>
-            <Style Selector="ContentPresenter" x:DataType="vm:TowerViewModel">
-              <Setter Property="Canvas.Left" Value="{Binding RangeX}"/>
-              <Setter Property="Canvas.Top" Value="{Binding RangeY}"/>
-            </Style>
-          </ItemsControl.Styles>
-          <ItemsControl.ItemTemplate>
-            <DataTemplate x:DataType="vm:TowerViewModel">
-              <Ellipse Width="{Binding RangeDiameter}" Height="{Binding RangeDiameter}"
-                      Fill="#22FFFFFF" Stroke="White" StrokeThickness="1"/>
-            </DataTemplate>
-          </ItemsControl.ItemTemplate>
-        </ItemsControl>
-
-        <ItemsControl ItemsSource="{Binding Towers}">
-          <ItemsControl.ItemsPanel>
-            <ItemsPanelTemplate><Canvas/></ItemsPanelTemplate>
-          </ItemsControl.ItemsPanel>
-          <ItemsControl.Styles>
-            <Style Selector="ContentPresenter" x:DataType="vm:TowerViewModel">
-              <Setter Property="Canvas.Left" Value="{Binding ScreenX}"/>
-              <Setter Property="Canvas.Top" Value="{Binding ScreenY}"/>
-            </Style>
-          </ItemsControl.Styles>
-          <ItemsControl.ItemTemplate>
-            <DataTemplate x:DataType="vm:TowerViewModel">
-              <Rectangle Width="{Binding Size}" Height="{Binding Size}" Fill="DarkSlateBlue"/>
-            </DataTemplate>
-          </ItemsControl.ItemTemplate>
-        </ItemsControl>
+          <ItemsControl ItemsSource="{Binding Towers}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate><Canvas/></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.Styles>
+              <Style Selector="ContentPresenter" x:DataType="vm:TowerViewModel">
+                <Setter Property="Canvas.Left" Value="{Binding ScreenX}"/>
+                <Setter Property="Canvas.Top" Value="{Binding ScreenY}"/>
+              </Style>
+            </ItemsControl.Styles>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:TowerViewModel">
+                <Rectangle Width="{Binding Size}" Height="{Binding Size}" Fill="DarkSlateBlue"/>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </Border>
 
         <ItemsControl ItemsSource="{Binding Enemies}">
           <ItemsControl.ItemsPanel>
@@ -117,61 +136,62 @@
                     Fill="{Binding GhostBrush}" Opacity="0.5"/>
         </Canvas>
 
-      </Panel>
+        <Border Padding="8" MinWidth="160" VerticalAlignment="Top"
+                BorderBrush="Gray" BorderThickness="1" CornerRadius="4">
+          <StackPanel Spacing="6">
+            <TextBlock Text="Tours" FontWeight="Bold"/>
 
-      <Border Padding="8" MinWidth="160" VerticalAlignment="Top"
-              BorderBrush="Gray" BorderThickness="1" CornerRadius="4">
-        <StackPanel Spacing="6">
-          <TextBlock Text="Tours" FontWeight="Bold"/>
-
-          <ItemsControl ItemsSource="{Binding TowerOptions}">
-            <ItemsControl.ItemTemplate>
-              <DataTemplate x:DataType="vm:TowerOptionViewModel">
-                <Button Command="{Binding SelectCommand}"
-                        Opacity="{Binding DisplayOpacity}"
-                        BorderBrush="{Binding BorderBrush}"
-                        BorderThickness="3"
-                        HorizontalAlignment="Stretch"
-                        Margin="0,0,0,6">
-                  <StackPanel Orientation="Horizontal" Spacing="8">
-                    <Rectangle Width="28" Height="28" Fill="DarkSlateBlue"/>
-                    <StackPanel>
-                      <TextBlock Text="{Binding Name}"/>
-                      <TextBlock Text="{Binding Cost, StringFormat='{}{0} or'}"/>
-                    </StackPanel>
-                  </StackPanel>
-                </Button>
-              </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
-          <StackPanel Spacing="6" IsVisible="{Binding HasSelectedTower}">
-            <TextBlock Text="Selected tower" FontWeight="Bold"/>
-            <TextBlock Text="{Binding SelectedTower.Level, StringFormat='Level : {0}'}"/>
-            <TextBlock Text="{Binding SelectedTower.Damage, StringFormat='Damages : {0:F1}'}"/>
-            <TextBlock Text="{Binding SelectedTower.Range, StringFormat='Range : {0:F2}'}"/>
-            <Button Command="{Binding UpgradeCommand}" Content="{Binding SelectedTower.UpgradeCost, StringFormat='Ugrade ({0} or)'}"/>               
-            <Button Command="{Binding SellCommand}" Content="{Binding SelectedTower.SellValue, StringFormat='Sell ({0} or)'}"/>
-            <TextBlock Text="Ciblage" FontWeight="Bold"/>
-            <ComboBox ItemsSource="{Binding SelectedTower.TargetingOptions}" SelectedIndex="{Binding SelectedTower.SelectedTargetingIndex, Mode=TwoWay}" HorizontalAlignment="Stretch"/>
-          </StackPanel>
-          <TextBlock Text="Player Name"/>
-          <TextBox Text="{Binding PlayerName, Mode=TwoWay}"/>
-          <TextBlock Text="{Binding Score, StringFormat='Score : {0}'}"/>
-          <Separator/>
-          <TextBlock Text="HALL OF FAME" FontWeight="Bold"/>                    
-          <ItemsControl ItemsSource="{Binding Scores}">
+            <ItemsControl ItemsSource="{Binding TowerOptions}">
               <ItemsControl.ItemTemplate>
-                  <DataTemplate>
-                      <Grid ColumnDefinitions="*,Auto" Margin="0,3">                           
-                          <TextBlock Text="{Binding PlayerName}"/>
-                          <TextBlock Grid.Column="1" Text="{Binding Score}"/>                                   
-                      </Grid>
-                  </DataTemplate>
+                <DataTemplate x:DataType="vm:TowerOptionViewModel">
+                  <Button Command="{Binding SelectCommand}"
+                          Opacity="{Binding DisplayOpacity}"
+                          BorderBrush="{Binding BorderBrush}"
+                          BorderThickness="3"
+                          HorizontalAlignment="Stretch"
+                          Margin="0,0,0,6">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <Rectangle Width="28" Height="28" Fill="DarkSlateBlue"/>
+                      <StackPanel>
+                        <TextBlock Text="{Binding Name}"/>
+                        <TextBlock Text="{Binding Cost, StringFormat='{}{0} or'}"/>
+                      </StackPanel>
+                    </StackPanel>
+                  </Button>
+                </DataTemplate>
               </ItemsControl.ItemTemplate>
-          </ItemsControl>
-        </StackPanel>
-      </Border>
-
+            </ItemsControl>
+            <StackPanel Spacing="6" IsVisible="{Binding HasSelectedTower}">
+              <TextBlock Text="Selected tower" FontWeight="Bold"/>
+              <TextBlock Text="{Binding SelectedTower.Level, StringFormat='Level : {0}'}"/>
+              <TextBlock Text="{Binding SelectedTower.Damage, StringFormat='Damages : {0:F1}'}"/>
+              <TextBlock Text="{Binding SelectedTower.Range, StringFormat='Range : {0:F2}'}"/>
+              <Button Command="{Binding UpgradeCommand}" Content="{Binding SelectedTower.UpgradeCost, StringFormat='Ugrade ({0} or)'}"/>               
+              <Button Command="{Binding SellCommand}" Content="{Binding SelectedTower.SellValue, StringFormat='Sell ({0} or)'}"/>
+              <TextBlock Text="Ciblage" FontWeight="Bold"/>
+              <ComboBox ItemsSource="{Binding SelectedTower.TargetingOptions}" SelectedIndex="{Binding SelectedTower.SelectedTargetingIndex, Mode=TwoWay}" HorizontalAlignment="Stretch"/>
+            </StackPanel>
+        </Border>
+        <Border Grid.Column="2" Padding="12" Margin="8,0,0,0" BorderBrush="Gray" BorderThickness="1" CornerRadius="6">
+            <StackPanel Spacing="8">
+                <TextBlock Text="Nom du joueur"/>
+                <TextBox Text="{Binding PlayerName, Mode=TwoWay}"/>
+                <TextBlock Text="{Binding Score, StringFormat='Score : {0}'}"/>
+                <Separator/>
+                <TextBlock Text="Meilleurs scores" FontWeight="Bold"/>
+                <ItemsControl ItemsSource="{Binding Scores}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Grid ColumnDefinitions="*,Auto" Margin="0,3">
+                                <TextBlock Text="{Binding PlayerName}"/>
+                                <TextBlock Grid.Column="1" Text="{Binding Score}"/>
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </Border>
+      </Grid>
     </StackPanel>
   </StackPanel>
 </UserControl>

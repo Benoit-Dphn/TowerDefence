@@ -1,3 +1,4 @@
+using Avalonia.Media;
 using TowerDefence.Models.Towers;
 using TowerDefence.Models.Towers.Targeting;
 
@@ -66,4 +67,12 @@ public class TowerViewModel : ViewModelBase
             OnPropertyChanged(nameof(SelectedTargetingIndex));
         }
     }
+
+    public IBrush Fill => Model switch
+    {
+        BasicTower => Brushes.SlateGray,
+        AreaTower => Brushes.DarkOrange,
+        SlowTower => Brushes.DeepSkyBlue,
+        _ => Brushes.Gray
+    };
 }

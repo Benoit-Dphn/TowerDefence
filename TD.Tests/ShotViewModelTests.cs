@@ -5,13 +5,36 @@ namespace TD.Tests;
 public class ShotViewModelTests
 {
     [Fact]
-    public void Shot_fades_then_expires()
+    public void Normal_shot_is_a_line()
     {
-        var shot = new ShotViewModel(0, 0, 10, 10);
+        var shot = new ShotViewModel(0, 0, 100, 100);
 
-        Assert.False(shot.Tick(0.05));
-        Assert.InRange(shot.Opacity, 0.01, 0.99);   // en train de s'effacer
-        Assert.True(shot.Tick(0.1));                // durée dépassée
+        Assert.True(shot.IsLine);
+        Assert.False(shot.IsArea);
+    }
+
+    [Fact]
+    public void Area_shot_is_centered_on_target()
+    {
+        var shot = new ShotViewModel(
+            0, 0, 100, 100, radius: 50);
+
+        Assert.True(shot.IsArea);
+        Assert.False(shot.IsLine);
+
+        Assert.Equal(100, shot.Diameter);
+        Assert.Equal(50, shot.AreaX);
+        Assert.Equal(50, shot.AreaY);
+    }
+
+    [Fact]
+    public void Area_shot_disappears_after_lifetime()
+    {
+        var shot = new ShotViewModel(
+            0, 0, 100, 100, radius: 50);
+
+        Assert.False(shot.Tick(0.1));
+        Assert.True(shot.Tick(0.3));
         Assert.Equal(0, shot.Opacity);
     }
 }
