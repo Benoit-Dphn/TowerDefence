@@ -84,7 +84,7 @@ public class GameViewModel : ViewModelBase
 
     public int Score => _engine.Score;
 
-    private string _playerName = "Joueur";
+    private string _playerName = "Player";
 
     public string PlayerName
     {
