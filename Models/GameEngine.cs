@@ -28,6 +28,8 @@ public class GameEngine
 
     public bool CanManageTowers => State == GameState.Ready || State == GameState.Playing;
 
+    public int GameSpeed { get; private set; } = 1;
+
     public void Start()
     {
         if (State == GameState.Ready)
@@ -44,6 +46,14 @@ public class GameEngine
     {
         if (State == GameState.Paused)
             State = GameState.Playing;
+    }
+
+    public void SetGameSpeed(int speed)
+    {
+        if (speed < 1 || speed > 3)
+            throw new ArgumentOutOfRangeException(nameof(speed));
+
+        GameSpeed = speed;
     }
 
     public GameEngine(Map map, int startingGold = 100, int baseHealth = 20, WaveSpawner? spawner = null)
@@ -77,6 +87,7 @@ public class GameEngine
     public void Update(double dt)
     {
         if (State != GameState.Playing) return;
+        dt *= GameSpeed;
 
         if (_spawner != null)
             foreach (var enemy in _spawner.Update(dt, Path))

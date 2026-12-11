@@ -325,4 +325,52 @@ public class GameEngineTests
 
         Assert.Equal(2100, engine.Score);
     }
+
+    [Fact]
+    public void Default_game_speed_is_one()
+    {
+        var engine = NewEngine();
+
+        Assert.Equal(1, engine.GameSpeed);
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    public void Game_speed_can_be_changed(int speed)
+    {
+        var engine = NewEngine();
+
+        engine.SetGameSpeed(speed);
+
+        Assert.Equal(speed, engine.GameSpeed);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    [InlineData(4)]
+    public void Invalid_game_speed_is_rejected(int speed)
+    {
+        var engine = NewEngine();
+
+        Assert.Throws<ArgumentOutOfRangeException>(
+            () => engine.SetGameSpeed(speed));
+    }
+
+    [Fact]
+    public void Game_speed_accelerates_enemies()
+    {
+        var engine = NewEngine();
+        var enemy = new FastEnemy(engine.Path);
+
+        engine.Spawn(enemy);
+        engine.SetGameSpeed(2);
+        engine.Start();
+
+        engine.Update(0.25);
+
+        Assert.Equal(1.5, enemy.Position.X, 5);
+    }
 }

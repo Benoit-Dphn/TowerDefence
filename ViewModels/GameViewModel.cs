@@ -79,10 +79,11 @@ public class GameViewModel : ViewModelBase
     private readonly IScoreRepository _scoreRepository;
     private bool _scoreSaved;
 
-    public ObservableCollection<ScoreEntry> Scores { get; }
-        = new();
+    public ObservableCollection<ScoreEntry> Scores { get; } = new();
 
     public int Score => _engine.Score;
+
+    public int[] SpeedOptions { get; } = { 1, 2, 3 };
 
     private string _playerName = "Player";
 
@@ -90,6 +91,19 @@ public class GameViewModel : ViewModelBase
     {
         get => _playerName;
         set => SetProperty(ref _playerName, value);
+    }
+
+    public int GameSpeed
+    {
+        get => _engine.GameSpeed;
+
+        set
+        {
+            if (value < 1 || value > 3) return;
+
+            _engine.SetGameSpeed(value);
+            OnPropertyChanged(nameof(GameSpeed));
+        }
     }
 
     public GameViewModel(Func<GameEngine> createEngine, IEnumerable<TowerDefinition> towerDefinitions, IScoreRepository scoreRepository)
@@ -174,6 +188,7 @@ public class GameViewModel : ViewModelBase
 
         OnPropertyChanged(nameof(BoardWidth));
         OnPropertyChanged(nameof(BoardHeight));
+        OnPropertyChanged(nameof(GameSpeed));
 
         RefreshView();
     }
@@ -247,7 +262,7 @@ public class GameViewModel : ViewModelBase
         _lastTick = now;
 
         for (int i = Shots.Count - 1; i >= 0; i--)
-            if (Shots[i].Tick(dt))
+            if (Shots[i].Tick(dt * GameSpeed))
                 Shots.RemoveAt(i);
 
         _engine.Update(dt);

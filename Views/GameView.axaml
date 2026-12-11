@@ -13,7 +13,9 @@
       <Button Content="Start" Command="{Binding StartCommand}"/>
       <Button Content="Pause" Command="{Binding PauseCommand}"/>
       <Button Content="Resume" Command="{Binding ResumeCommand}"/>
-      <Button Content="Reload" Command="{Binding RestartCommand}"/>
+      <Button Content="Restart" Command="{Binding RestartCommand}"/>
+      <TextBlock Text="Vitesse" VerticalAlignment="Center"/>
+      <ComboBox ItemsSource="{Binding SpeedOptions}" SelectedItem="{Binding GameSpeed, Mode=TwoWay}"/>
     </StackPanel>
 
     <StackPanel Orientation="Horizontal" Spacing="12">
