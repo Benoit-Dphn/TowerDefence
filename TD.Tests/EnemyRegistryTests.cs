@@ -1,7 +1,5 @@
-using System;
 using TowerDefence.Models;
 using TowerDefence.Models.Enemies;
-using Xunit;
 
 namespace TD.Tests;
 

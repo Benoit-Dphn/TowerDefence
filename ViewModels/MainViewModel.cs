@@ -22,27 +22,12 @@ public class MainViewModel : ViewModelBase
 
     public MainViewModel()
     {
-        var towers = new[]
-        {
-            new TowerDefinition("Basique", BasicTower.Price,
-                pos => new BasicTower(pos)),
+        var towers = TowerRegistry.CreateDefault().Definitions;
 
-            new TowerDefinition("Zone", AreaTower.Price,
-                pos => new AreaTower(pos)),
-
-            new TowerDefinition("Gel", SlowTower.Price,
-                pos => new SlowTower(pos)),
-        };
-
-        var scorePath = Path.Combine(
-        Environment.GetFolderPath(
-            Environment.SpecialFolder.LocalApplicationData),
-        "TowerDefence",
-        "scores.json");
+        var scorePath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TowerDefence", "scores.json");
 
         var repository = new JsonScoreRepository(scorePath);
 
-        Game = new GameViewModel(
-            CreateEngine, towers, repository);
+        Game = new GameViewModel(CreateEngine, towers, repository);
     }
 }

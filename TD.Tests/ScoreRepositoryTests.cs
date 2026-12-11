@@ -1,5 +1,3 @@
-using System;
-using System.IO;
 using TowerDefence.Models.Score;
 
 namespace TD.Tests;
