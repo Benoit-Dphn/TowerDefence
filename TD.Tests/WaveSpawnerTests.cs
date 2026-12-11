@@ -61,4 +61,30 @@ public class WaveSpawnerTests
         Assert.Throws<ArgumentException>(() =>
             new WaveSpawner(new[] { new SpawnGroup(0, 1.0, p => new FastEnemy(p)) }));
     }
+
+    [Fact]
+    public void Multiple_groups_spawn_all_enemies_in_order()
+    {
+        var spawner = new WaveSpawner(new SpawnGroup[]
+        {
+            new(2, 1.0, p => new FastEnemy(p)),
+            new(3, 1.0, p => new TankEnemy(p)),
+            new(4, 1.0, p => new FlyingEnemy(p))
+        });
+
+        var enemies = spawner.Update(10.0, Path);
+
+        Assert.Equal(9, enemies.Count);
+
+        Assert.All(enemies.Take(2),
+            e => Assert.IsType<FastEnemy>(e));
+
+        Assert.All(enemies.Skip(2).Take(3),
+            e => Assert.IsType<TankEnemy>(e));
+
+        Assert.All(enemies.Skip(5),
+            e => Assert.IsType<FlyingEnemy>(e));
+
+        Assert.True(spawner.IsFinished);
+    }
 }

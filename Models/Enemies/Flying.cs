@@ -7,7 +7,7 @@ public class FlyingEnemy : Enemy
 {
     public FlyingEnemy(IEnumerable<Vector2> path)
         : base(DirectPath(path),
-               maxHealth: 80,
+               maxHealth: 40,
                speed: 1.2,
                reward: 20,
                baseDamage: 2)

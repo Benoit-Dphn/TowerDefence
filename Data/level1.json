@@ -11,19 +11,29 @@
   ],
   "waves": [
     {
-      "type": "fast",
-      "count": 5,
-      "interval": 2.0
+        "type": "fast",
+        "count": 5,
+        "interval": 1
     },
     {
-      "type": "tank",
-      "count": 2,
-      "interval": 3.0
+        "type": "fast",
+        "count": 8,
+        "interval": 1.8
     },
     {
-      "type": "flying",
-      "count": 3,
-      "interval": 2.5
+        "type": "tank",
+        "count": 3,
+        "interval": 2.5
+    },
+    {
+        "type": "flying",
+        "count": 6,
+        "interval": 1.5
+    },
+    {
+        "type": "tank",
+        "count": 5,
+        "interval": 1.5
     }
   ]
 }
