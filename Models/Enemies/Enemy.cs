@@ -3,16 +3,16 @@ namespace TowerDefence.Models.Enemies;
 using System.Collections.Generic;
 using System.Linq;
 using System;
+using TowerDefence.Models.Effects;
 
 public abstract class Enemy : IDamageable
 {
-    private readonly List<Vector2> _path;   // copie privée, en cases (centres)
-    private int _next = 1;                  // index du prochain point visé
-
+    private readonly List<Vector2> _path;
+    private int _next = 1;
     public Vector2 Position { get; private set; }
     public double Health { get; private set; }
     public double MaxHealth { get; }
-    public double Speed { get; }            // cases par seconde
+    public double Speed { get; }
     public int Reward { get; }
     public int BaseDamage { get; }
     public double SpeedMultiplier { get; set; } = 1.0;
@@ -23,7 +23,7 @@ public abstract class Enemy : IDamageable
     protected Enemy(IEnumerable<Vector2> path, double maxHealth,
                     double speed, int reward, int baseDamage)
     {
-        _path = path.ToList();              // matérialise UNE fois
+        _path = path.ToList();
         if (_path.Count < 2)
             throw new ArgumentException("Le chemin doit avoir au moins 2 points.", nameof(path));
 
@@ -36,19 +36,28 @@ public abstract class Enemy : IDamageable
 
     public void TakeDamage(double amount) => Health -= amount;
 
-    private double _slowRemaining;
+    private readonly List<IStatusEffect> _effects = new();
 
-    public void ApplySlow(double duration)
+    public void ApplyEffect(IStatusEffect effect)
     {
-        SpeedMultiplier = 0.5;
-        _slowRemaining = Math.Max(_slowRemaining, duration);
+        var existing = _effects.FirstOrDefault(
+            e => e.GetType() == effect.GetType());
+
+        if (existing != null)
+        {
+            existing.Refresh(effect);
+            return;
+        }
+
+        _effects.Add(effect);
+        effect.Apply(this);
     }
 
     public void Update(double dt)
     {
         if (!IsAlive || HasReachedBase) return;
 
-        double remaining = Speed * SpeedMultiplier * dt;   // distance à parcourir
+        double remaining = Speed * SpeedMultiplier * dt;
 
         while (remaining > 0 && _next < _path.Count)
         {
@@ -59,14 +68,12 @@ public abstract class Enemy : IDamageable
 
             if (distance <= remaining)
             {
-                // on atteint le point, on garde le reste de distance pour le suivant
                 Position = target;
                 remaining -= distance;
                 _next++;
             }
             else
             {
-                // on avance seulement vers le point
                 Position = new Vector2(Position.X + dx / distance * remaining,
                                        Position.Y + dy / distance * remaining);
                 remaining = 0;
@@ -75,9 +82,11 @@ public abstract class Enemy : IDamageable
 
         if (_next >= _path.Count) HasReachedBase = true;
 
-        _slowRemaining = Math.Max(0, _slowRemaining - dt);
+        foreach (var effect in _effects)
+        {
+            effect.Update(this, dt);
+        }
 
-        if (_slowRemaining == 0)
-            SpeedMultiplier = 1.0;
+        _effects.RemoveAll(effect => effect.IsExpired);
     }
 }

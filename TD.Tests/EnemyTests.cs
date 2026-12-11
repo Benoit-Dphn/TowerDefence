@@ -1,4 +1,5 @@
 using TowerDefence.Models;
+using TowerDefence.Models.Effects;
 using TowerDefence.Models.Enemies;
 
 namespace TD.Tests;
@@ -64,7 +65,7 @@ public class EnemyTests
     {
         var enemy = new FastEnemy(Straight);
 
-        enemy.ApplySlow(1.2);
+        enemy.ApplyEffect(new SlowEffect(1.2));
         enemy.Update(1.0);
 
         Assert.Equal(1.5, enemy.Position.X, 5);
@@ -75,8 +76,8 @@ public class EnemyTests
     {
         var enemy = new FastEnemy(Straight);
 
-        enemy.ApplySlow(1.2);
-        enemy.ApplySlow(1.2);
+        enemy.ApplyEffect(new SlowEffect(1.2));
+        enemy.ApplyEffect(new SlowEffect(1.2));
 
         Assert.Equal(0.5, enemy.SpeedMultiplier);
     }
@@ -86,10 +87,10 @@ public class EnemyTests
     {
         var enemy = new FastEnemy(Straight);
 
-        enemy.ApplySlow(1.2);
+        enemy.ApplyEffect(new SlowEffect(1.2));
         enemy.Update(1.0);
 
-        enemy.ApplySlow(1.2);
+        enemy.ApplyEffect(new SlowEffect(1.2));
         enemy.Update(0.5);
 
         Assert.Equal(0.5, enemy.SpeedMultiplier);
@@ -140,5 +141,32 @@ public class EnemyTests
 
         Assert.True(enemy.HasReachedBase);
         Assert.Equal(path[^1], enemy.Position);
+    }
+
+    [Fact]
+    public void Slow_effect_expires()
+    {
+        var enemy = new FastEnemy(Straight);
+
+        enemy.ApplyEffect(new SlowEffect(1.2));
+
+        Assert.Equal(0.5, enemy.SpeedMultiplier);
+
+        enemy.Update(1.3);
+
+        Assert.Equal(1.0, enemy.SpeedMultiplier);
+    }
+
+    [Fact]
+    public void Slow_effect_can_be_applied_after_expiration()
+    {
+        var enemy = new FastEnemy(Straight);
+
+        enemy.ApplyEffect(new SlowEffect(1.2));
+        enemy.Update(1.3);
+
+        enemy.ApplyEffect(new SlowEffect(1.2));
+
+        Assert.Equal(0.5, enemy.SpeedMultiplier);
     }
 }

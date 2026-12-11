@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using TowerDefence.Models.Effects;
 using TowerDefence.Models.Enemies;
 
 namespace TowerDefence.Models.Towers;
@@ -16,10 +17,9 @@ public class SlowTower : Tower
         FireRate = 1;
     }
 
-    protected override void Attack(
-        Enemy target, IEnumerable<Enemy> allEnemies)
+    protected override void Attack(Enemy target, IEnumerable<Enemy> allEnemies)
     {
         target.TakeDamage(Damage);
-        target.ApplySlow(1.2);
+        target.ApplyEffect(new SlowEffect(1.2));
     }
 }

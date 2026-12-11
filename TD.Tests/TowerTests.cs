@@ -205,4 +205,28 @@ public class TowerTests
         Assert.Null(strategy.SelectTarget(
             NewTower(), Array.Empty<Enemy>()));
     }
+
+    [Fact]
+    public void Basic_tower_has_no_attack_radius()
+    {
+        var tower = new BasicTower(new GridPosition(0, 0));
+
+        Assert.Equal(0.0, tower.AttackRadius);
+    }
+
+    [Fact]
+    public void Area_tower_exposes_its_blast_radius()
+    {
+        var tower = new AreaTower(new GridPosition(0, 0));
+
+        Assert.Equal(AreaTower.BlastRadius, tower.AttackRadius);
+    }
+
+    [Fact]
+    public void Slow_tower_has_no_attack_radius()
+    {
+        var tower = new SlowTower(new GridPosition(0, 0));
+
+        Assert.Equal(0.0, tower.AttackRadius);
+    }
 }

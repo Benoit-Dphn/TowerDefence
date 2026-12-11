@@ -17,6 +17,7 @@ public abstract class Tower
     public int Cost { get; }
     public ITargetingStrategy Targeting { get; set; } = new NearestTargeting();
     public event Action<Tower, Vector2>? Fired;
+    public virtual double AttackRadius => 0;
 
     private double _cooldown;
 
