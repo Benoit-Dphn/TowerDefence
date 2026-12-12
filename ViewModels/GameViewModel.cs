@@ -56,13 +56,12 @@ public class GameViewModel : ViewModelBase
 
     public IBrush GhostBrush => CanPlaceGhost ? Brushes.LimeGreen : Brushes.Red;
 
-    private bool CanPlaceGhost =>
-        _selectedOption != null
+    private bool CanPlaceGhost => _selectedOption != null
         && _hoverCell is { } cell
         && _engine.Map.IsInside(cell.X, cell.Y)
         && _engine.Map[cell.X, cell.Y].CanBuild
         && _engine.Gold >= _selectedOption.Cost
-        && (State == GameState.Ready || State == GameState.Playing);
+        && _engine.CanManageTowers;
 
     public string Message
     {
@@ -110,11 +109,7 @@ public class GameViewModel : ViewModelBase
 
         _engine = LevelLoader.Load(_selectedLevel.FilePath);
 
-        var engine = _engine;
-
-        for (int y = 0; y < engine.Map.Height; y++)
-            for (int x = 0; x < engine.Map.Width; x++)
-                Tiles.Add(new TileViewModel(engine.Map[x, y], x, y));
+        LoadTiles();
 
         foreach (var definition in towerDefinitions)
             TowerOptions.Add(new TowerOptionViewModel(definition, SelectOption));
@@ -172,11 +167,7 @@ public class GameViewModel : ViewModelBase
         Towers.Clear();
         Enemies.Clear();
         Shots.Clear();
-        Tiles.Clear();
-
-        for (int y = 0; y < _engine.Map.Height; y++)
-            for (int x = 0; x < _engine.Map.Width; x++)
-                Tiles.Add(new TileViewModel(_engine.Map[x, y], x, y));
+        LoadTiles();
 
         _selectedOption = null;
         _hoverCell = null;
@@ -271,6 +262,16 @@ public class GameViewModel : ViewModelBase
             Stop();
     }
 
+    private void LoadTiles()
+    {
+        Tiles.Clear();
+
+        for (int y = 0; y < _engine.Map.Height; y++)
+            for (int x = 0; x < _engine.Map.Width; x++)
+                Tiles.Add(new TileViewModel(
+                    _engine.Map[x, y], x, y));
+    }
+
     private void RefreshView()
     {
         Sync(_engine.Towers, Towers, t => new TowerViewModel(t), vm => vm.Model);
@@ -286,8 +287,6 @@ public class GameViewModel : ViewModelBase
         StartCommand.NotifyCanExecuteChanged();
         PauseCommand.NotifyCanExecuteChanged();
         ResumeCommand.NotifyCanExecuteChanged();
-
-        NotifyGhost();
 
         UpgradeCommand.NotifyCanExecuteChanged();
         SellCommand.NotifyCanExecuteChanged();

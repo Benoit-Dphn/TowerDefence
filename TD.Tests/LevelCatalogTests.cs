@@ -78,4 +78,18 @@ public class LevelCatalogTests : IDisposable
     {
         Directory.Delete(_directory, true);
     }
+
+    [Fact]
+    public void Catalog_sorts_levels_numerically()
+    {
+        CreateFile("level10.json");
+        CreateFile("level2.json");
+        CreateFile("level1.json");
+
+        var levels = LevelCatalog.Load(_directory);
+
+        Assert.Equal("level1", levels[0].Name);
+        Assert.Equal("level2", levels[1].Name);
+        Assert.Equal("level10", levels[2].Name);
+    }
 }
