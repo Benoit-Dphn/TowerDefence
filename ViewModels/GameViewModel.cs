@@ -20,9 +20,6 @@ public class GameViewModel : ViewModelBase
     private readonly DispatcherTimer _timer;
     private readonly Stopwatch _clock = new();
     private TimeSpan _lastTick;
-
-    private readonly Func<GameEngine> _createEngine;
-
     public RelayCommand StartCommand { get; }
     public RelayCommand PauseCommand { get; }
     public RelayCommand ResumeCommand { get; }
@@ -75,7 +72,8 @@ public class GameViewModel : ViewModelBase
 
     public double BoardWidth => _engine.Map.Width * DisplayConstants.TileSize;
     public double BoardHeight => _engine.Map.Height * DisplayConstants.TileSize;
-    private readonly IScoreRepository _scoreRepository;
+    private IScoreRepository _scoreRepository;
+    private readonly Func<LevelDefinition, IScoreRepository> _createScoreRepository;
     private bool _scoreSaved;
     public ObservableCollection<ScoreEntry> Scores { get; } = new();
     public int Score => _engine.Score;
@@ -98,11 +96,19 @@ public class GameViewModel : ViewModelBase
             OnPropertyChanged(nameof(GameSpeed));
         }
     }
-    public GameViewModel(Func<GameEngine> createEngine, IEnumerable<TowerDefinition> towerDefinitions, IScoreRepository scoreRepository)
+    public GameViewModel(IEnumerable<LevelDefinition> levels, IEnumerable<TowerDefinition> towerDefinitions, Func<LevelDefinition, IScoreRepository> createScoreRepository)
     {
-        _createEngine = createEngine;
-        _engine = createEngine();
-        _scoreRepository = scoreRepository;
+        Levels = levels.ToList();
+
+        if (Levels.Count == 0)
+            throw new ArgumentException("No level available.");
+
+        _selectedLevel = Levels[0];
+
+        _createScoreRepository = createScoreRepository;
+        _scoreRepository = createScoreRepository(_selectedLevel);
+
+        _engine = LevelLoader.Load(_selectedLevel.FilePath);
 
         var engine = _engine;
 
@@ -159,7 +165,7 @@ public class GameViewModel : ViewModelBase
         Stop();
 
         _engine.TowerFired -= OnTowerFired;
-        _engine = _createEngine();
+        _engine = LevelLoader.Load(SelectedLevel.FilePath);
         _engine.TowerFired += OnTowerFired;
         _scoreSaved = false;
 
@@ -272,6 +278,7 @@ public class GameViewModel : ViewModelBase
         OnPropertyChanged(nameof(Gold));
         OnPropertyChanged(nameof(BaseHealth));
         OnPropertyChanged(nameof(State));
+        OnPropertyChanged(nameof(CanChangeLevel));
         OnPropertyChanged(nameof(Score));
 
         RefreshOptions();
@@ -377,18 +384,16 @@ public class GameViewModel : ViewModelBase
 
     private void RefreshScores()
     {
+        Scores.Clear();
+
         try
         {
             var scores = _scoreRepository.Load();
 
-            Scores.Clear();
-
             foreach (var score in scores.Take(10))
                 Scores.Add(score);
         }
-        catch (Exception ex) when (
-            ex is IOException or UnauthorizedAccessException
-            or JsonException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
         {
             Message = "Cannot load scores.";
         }
@@ -410,6 +415,35 @@ public class GameViewModel : ViewModelBase
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
         {
             Message = "Cannot save score.";
+        }
+    }
+
+    public IReadOnlyList<LevelDefinition> Levels { get; }
+
+    private LevelDefinition _selectedLevel;
+
+    public bool CanChangeLevel =>
+        State == GameState.Ready ||
+        State == GameState.Won ||
+        State == GameState.Lost;
+
+    public LevelDefinition SelectedLevel
+    {
+        get => _selectedLevel;
+
+        set
+        {
+            if (value == null || !CanChangeLevel || value == _selectedLevel)
+                return;
+
+            _selectedLevel = value;
+
+            OnPropertyChanged(nameof(SelectedLevel));
+
+            _scoreRepository = _createScoreRepository(value);
+
+            Restart();
+            RefreshScores();
         }
     }
 }
